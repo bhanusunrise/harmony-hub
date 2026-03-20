@@ -1,9 +1,9 @@
+import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";
 import { StatusBadge } from "@/components/StatusBadge";
-import { Button } from "@/components/ui/button";
-import { invoices } from "@/data/mock";
-import { Plus } from "lucide-react";
+import { AddInvoiceDialog } from "@/components/AddInvoiceDialog";
+import { invoices as initialInvoices } from "@/data/mock";
 import type { Invoice } from "@/data/mock";
 
 const columns: Column<Invoice>[] = [
@@ -17,14 +17,25 @@ const columns: Column<Invoice>[] = [
 ];
 
 export default function Billing() {
+  const [data, setData] = useState<Invoice[]>(initialInvoices);
+
+  const handleAdd = (invoice: Omit<Invoice, 'id' | 'issueDate'>) => {
+    const newInvoice: Invoice = {
+      ...invoice,
+      id: `INV-${2406 + data.length}`,
+      issueDate: new Date().toISOString().split('T')[0],
+    };
+    setData((prev) => [newInvoice, ...prev]);
+  };
+
   return (
     <div className="space-y-6 max-w-7xl">
       <PageHeader
         title="Billing"
         description="Manage invoices and payments"
-        actions={<Button size="sm"><Plus className="h-4 w-4 mr-1.5" />New Invoice</Button>}
+        actions={<AddInvoiceDialog onAdd={handleAdd} />}
       />
-      <DataTable data={invoices} columns={columns} />
+      <DataTable data={data} columns={columns} />
     </div>
   );
 }

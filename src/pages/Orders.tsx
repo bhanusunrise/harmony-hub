@@ -1,9 +1,9 @@
+import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";
 import { StatusBadge } from "@/components/StatusBadge";
-import { Button } from "@/components/ui/button";
-import { orders } from "@/data/mock";
-import { Plus } from "lucide-react";
+import { AddOrderDialog } from "@/components/AddOrderDialog";
+import { orders as initialOrders } from "@/data/mock";
 import type { Order } from "@/data/mock";
 
 const columns: Column<Order>[] = [
@@ -17,14 +17,25 @@ const columns: Column<Order>[] = [
 ];
 
 export default function Orders() {
+  const [data, setData] = useState<Order[]>(initialOrders);
+
+  const handleAdd = (order: Omit<Order, 'id' | 'date'>) => {
+    const newOrder: Order = {
+      ...order,
+      id: `ORD-${1048 + data.length}`,
+      date: new Date().toISOString().split('T')[0],
+    };
+    setData((prev) => [newOrder, ...prev]);
+  };
+
   return (
     <div className="space-y-6 max-w-7xl">
       <PageHeader
         title="Supplier Orders"
         description="Manage and track orders from suppliers"
-        actions={<Button size="sm"><Plus className="h-4 w-4 mr-1.5" />New Order</Button>}
+        actions={<AddOrderDialog onAdd={handleAdd} />}
       />
-      <DataTable data={orders} columns={columns} />
+      <DataTable data={data} columns={columns} />
     </div>
   );
 }

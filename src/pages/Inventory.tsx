@@ -1,9 +1,9 @@
+import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";
 import { StatusBadge } from "@/components/StatusBadge";
-import { Button } from "@/components/ui/button";
-import { inventoryItems } from "@/data/mock";
-import { Plus } from "lucide-react";
+import { AddInventoryDialog } from "@/components/AddInventoryDialog";
+import { inventoryItems as initialItems } from "@/data/mock";
 import type { InventoryItem } from "@/data/mock";
 
 const columns: Column<InventoryItem>[] = [
@@ -18,14 +18,26 @@ const columns: Column<InventoryItem>[] = [
 ];
 
 export default function Inventory() {
+  const [data, setData] = useState<InventoryItem[]>(initialItems);
+
+  const handleAdd = (item: Omit<InventoryItem, 'id' | 'status'>) => {
+    const status: InventoryItem['status'] = item.quantity === 0 ? 'out-of-stock' : item.quantity <= item.minStock ? 'low-stock' : 'in-stock';
+    const newItem: InventoryItem = {
+      ...item,
+      id: `INV-${String(data.length + 1).padStart(3, '0')}`,
+      status,
+    };
+    setData((prev) => [newItem, ...prev]);
+  };
+
   return (
     <div className="space-y-6 max-w-7xl">
       <PageHeader
         title="Inventory"
         description="Track all items across warehouses"
-        actions={<Button size="sm"><Plus className="h-4 w-4 mr-1.5" />Add Item</Button>}
+        actions={<AddInventoryDialog onAdd={handleAdd} />}
       />
-      <DataTable data={inventoryItems} columns={columns} />
+      <DataTable data={data} columns={columns} />
     </div>
   );
 }

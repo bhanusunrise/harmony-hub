@@ -1,9 +1,9 @@
+import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";
 import { StatusBadge } from "@/components/StatusBadge";
-import { Button } from "@/components/ui/button";
-import { users } from "@/data/mock";
-import { Plus } from "lucide-react";
+import { AddUserDialog } from "@/components/AddUserDialog";
+import { users as initialUsers } from "@/data/mock";
 import type { User } from "@/data/mock";
 
 const columns: Column<User>[] = [
@@ -25,14 +25,26 @@ const columns: Column<User>[] = [
 ];
 
 export default function UsersPage() {
+  const [data, setData] = useState<User[]>(initialUsers);
+
+  const handleAdd = (user: Omit<User, 'id' | 'status' | 'lastActive'>) => {
+    const newUser: User = {
+      ...user,
+      id: `USR-${String(data.length + 1).padStart(2, '0')}`,
+      status: 'active',
+      lastActive: new Date().toISOString().split('T')[0],
+    };
+    setData((prev) => [newUser, ...prev]);
+  };
+
   return (
     <div className="space-y-6 max-w-7xl">
       <PageHeader
         title="Users"
         description="Manage team members and access"
-        actions={<Button size="sm"><Plus className="h-4 w-4 mr-1.5" />Add User</Button>}
+        actions={<AddUserDialog onAdd={handleAdd} />}
       />
-      <DataTable data={users} columns={columns} />
+      <DataTable data={data} columns={columns} />
     </div>
   );
 }
