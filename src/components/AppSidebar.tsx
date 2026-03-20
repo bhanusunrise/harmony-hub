@@ -1,0 +1,85 @@
+import {
+  LayoutDashboard,
+  ShoppingCart,
+  Package,
+  Layers,
+  Receipt,
+  RotateCcw,
+  BarChart3,
+  Users,
+  Wrench,
+} from "lucide-react";
+import { NavLink } from "@/components/NavLink";
+import { useLocation } from "react-router-dom";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from "@/components/ui/sidebar";
+
+const navItems = [
+  { title: "Dashboard", url: "/", icon: LayoutDashboard },
+  { title: "Orders", url: "/orders", icon: ShoppingCart },
+  { title: "Inventory", url: "/inventory", icon: Package },
+  { title: "Stock", url: "/stock", icon: Layers },
+  { title: "Billing", url: "/billing", icon: Receipt },
+  { title: "Returns", url: "/returns", icon: RotateCcw },
+  { title: "Reports", url: "/reports", icon: BarChart3 },
+  { title: "Users", url: "/users", icon: Users },
+];
+
+export function AppSidebar() {
+  const { state } = useSidebar();
+  const collapsed = state === "collapsed";
+  const location = useLocation();
+
+  return (
+    <Sidebar collapsible="icon" className="border-r-0">
+      <div className="flex h-14 items-center gap-2.5 px-4 border-b border-sidebar-border">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary">
+          <Wrench className="h-4 w-4 text-sidebar-primary-foreground" />
+        </div>
+        {!collapsed && (
+          <span className="text-sm font-semibold text-sidebar-accent-foreground tracking-tight">
+            HardwareOps
+          </span>
+        )}
+      </div>
+      <SidebarContent className="pt-2">
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {navItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={
+                      item.url === "/"
+                        ? location.pathname === "/"
+                        : location.pathname.startsWith(item.url)
+                    }
+                  >
+                    <NavLink
+                      to={item.url}
+                      end={item.url === "/"}
+                      className="gap-3 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
+                      activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+                    >
+                      <item.icon className="h-4 w-4 shrink-0" />
+                      {!collapsed && <span>{item.title}</span>}
+                    </NavLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+    </Sidebar>
+  );
+}
