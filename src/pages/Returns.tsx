@@ -1,9 +1,9 @@
+import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";
 import { StatusBadge } from "@/components/StatusBadge";
-import { Button } from "@/components/ui/button";
-import { returns } from "@/data/mock";
-import { Plus } from "lucide-react";
+import { AddReturnDialog } from "@/components/AddReturnDialog";
+import { returns as initialReturns } from "@/data/mock";
 import type { Return } from "@/data/mock";
 
 const columns: Column<Return>[] = [
@@ -18,14 +18,26 @@ const columns: Column<Return>[] = [
 ];
 
 export default function Returns() {
+  const [data, setData] = useState<Return[]>(initialReturns);
+
+  const handleAdd = (ret: Omit<Return, 'id' | 'status' | 'date'>) => {
+    const newReturn: Return = {
+      ...ret,
+      id: `RET-${85 + data.length}`,
+      status: 'requested',
+      date: new Date().toISOString().split('T')[0],
+    };
+    setData((prev) => [newReturn, ...prev]);
+  };
+
   return (
     <div className="space-y-6 max-w-7xl">
       <PageHeader
         title="Returns"
         description="Process and track product returns"
-        actions={<Button size="sm"><Plus className="h-4 w-4 mr-1.5" />New Return</Button>}
+        actions={<AddReturnDialog onAdd={handleAdd} />}
       />
-      <DataTable data={returns} columns={columns} />
+      <DataTable data={data} columns={columns} />
     </div>
   );
 }

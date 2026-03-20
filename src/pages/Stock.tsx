@@ -1,9 +1,9 @@
+import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";
 import { StatusBadge } from "@/components/StatusBadge";
-import { Button } from "@/components/ui/button";
-import { stockMovements } from "@/data/mock";
-import { Plus } from "lucide-react";
+import { AddStockMovementDialog } from "@/components/AddStockMovementDialog";
+import { stockMovements as initialMovements } from "@/data/mock";
 import type { StockMovement } from "@/data/mock";
 
 const columns: Column<StockMovement>[] = [
@@ -19,14 +19,25 @@ const columns: Column<StockMovement>[] = [
 ];
 
 export default function Stock() {
+  const [data, setData] = useState<StockMovement[]>(initialMovements);
+
+  const handleAdd = (movement: Omit<StockMovement, 'id' | 'date'>) => {
+    const newMovement: StockMovement = {
+      ...movement,
+      id: `SM-${306 + data.length}`,
+      date: new Date().toISOString().split('T')[0],
+    };
+    setData((prev) => [newMovement, ...prev]);
+  };
+
   return (
     <div className="space-y-6 max-w-7xl">
       <PageHeader
         title="Stock Movements"
         description="Track stock transfers, intake, and dispatch"
-        actions={<Button size="sm"><Plus className="h-4 w-4 mr-1.5" />Record Movement</Button>}
+        actions={<AddStockMovementDialog onAdd={handleAdd} />}
       />
-      <DataTable data={stockMovements} columns={columns} />
+      <DataTable data={data} columns={columns} />
     </div>
   );
 }
