@@ -8,6 +8,9 @@ import {
   BarChart3,
   Users,
   Wrench,
+  Ruler,
+  BoxIcon,
+  ShoppingBag,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
@@ -16,21 +19,41 @@ import {
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
 
-const navItems = [
+const mainNav = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "Orders", url: "/orders", icon: ShoppingCart },
   { title: "Inventory", url: "/inventory", icon: Package },
   { title: "Stock", url: "/stock", icon: Layers },
+];
+
+const catalogNav = [
+  { title: "Units", url: "/units", icon: Ruler },
+  { title: "Items", url: "/items", icon: BoxIcon },
+];
+
+const billingNav = [
+  { title: "Cart", url: "/cart", icon: ShoppingBag },
   { title: "Billing", url: "/billing", icon: Receipt },
   { title: "Returns", url: "/returns", icon: RotateCcw },
+];
+
+const systemNav = [
   { title: "Reports", url: "/reports", icon: BarChart3 },
   { title: "Users", url: "/users", icon: Users },
+];
+
+const navGroups = [
+  { label: null, items: mainNav },
+  { label: "Catalog", items: catalogNav },
+  { label: "Billing", items: billingNav },
+  { label: "System", items: systemNav },
 ];
 
 export function AppSidebar() {
@@ -51,34 +74,37 @@ export function AppSidebar() {
         )}
       </div>
       <SidebarContent className="pt-2">
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {navItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={
-                      item.url === "/"
-                        ? location.pathname === "/"
-                        : location.pathname.startsWith(item.url)
-                    }
-                  >
-                    <NavLink
-                      to={item.url}
-                      end={item.url === "/"}
-                      className="gap-3 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
-                      activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+        {navGroups.map((group, gi) => (
+          <SidebarGroup key={gi}>
+            {group.label && !collapsed && <SidebarGroupLabel>{group.label}</SidebarGroupLabel>}
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {group.items.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={
+                        item.url === "/"
+                          ? location.pathname === "/"
+                          : location.pathname.startsWith(item.url)
+                      }
                     >
-                      <item.icon className="h-4 w-4 shrink-0" />
-                      {!collapsed && <span>{item.title}</span>}
-                    </NavLink>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+                      <NavLink
+                        to={item.url}
+                        end={item.url === "/"}
+                        className="gap-3 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
+                        activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+                      >
+                        <item.icon className="h-4 w-4 shrink-0" />
+                        {!collapsed && <span>{item.title}</span>}
+                      </NavLink>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
     </Sidebar>
   );
