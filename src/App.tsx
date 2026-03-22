@@ -12,6 +12,9 @@ import Billing from "./pages/Billing";
 import Returns from "./pages/Returns";
 import Reports from "./pages/Reports";
 import UsersPage from "./pages/UsersPage";
+import UnitsPage from "./pages/UnitsPage";
+import ItemsPage from "./pages/ItemsPage";
+import CartPage from "./pages/CartPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -28,6 +31,9 @@ const App = () => (
             <Route path="/orders" element={<Orders />} />
             <Route path="/inventory" element={<Inventory />} />
             <Route path="/stock" element={<Stock />} />
+            <Route path="/units" element={<UnitsPage />} />
+            <Route path="/items" element={<ItemsPage />} />
+            <Route path="/cart" element={<CartPage />} />
             <Route path="/billing" element={<Billing />} />
             <Route path="/returns" element={<Returns />} />
             <Route path="/reports" element={<Reports />} />

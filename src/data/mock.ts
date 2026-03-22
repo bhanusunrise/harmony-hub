@@ -10,6 +10,35 @@ export interface Order {
   expectedDelivery: string;
 }
 
+export interface Unit {
+  id: string;
+  name: string;
+  abbreviation: string;
+  type: 'length' | 'weight' | 'volume' | 'quantity' | 'area';
+  description: string;
+}
+
+export interface Item {
+  id: string;
+  name: string;
+  sku: string;
+  category: string;
+  unitId: string;
+  unitName: string;
+  unitPrice: number;
+  description: string;
+  status: 'active' | 'inactive';
+}
+
+export interface CartItem {
+  itemId: string;
+  name: string;
+  sku: string;
+  unitPrice: number;
+  quantity: number;
+  unitName: string;
+}
+
 export interface InventoryItem {
   id: string;
   name: string;
@@ -64,6 +93,28 @@ export interface User {
   status: 'active' | 'inactive';
   lastActive: string;
 }
+
+export const units: Unit[] = [
+  { id: 'UNT-001', name: 'Piece', abbreviation: 'pcs', type: 'quantity', description: 'Individual pieces or units' },
+  { id: 'UNT-002', name: 'Kilogram', abbreviation: 'kg', type: 'weight', description: 'Metric weight unit' },
+  { id: 'UNT-003', name: 'Meter', abbreviation: 'm', type: 'length', description: 'Metric length unit' },
+  { id: 'UNT-004', name: 'Liter', abbreviation: 'L', type: 'volume', description: 'Metric volume unit' },
+  { id: 'UNT-005', name: 'Square Meter', abbreviation: 'm²', type: 'area', description: 'Metric area unit' },
+  { id: 'UNT-006', name: 'Foot', abbreviation: 'ft', type: 'length', description: 'Imperial length unit' },
+  { id: 'UNT-007', name: 'Box', abbreviation: 'box', type: 'quantity', description: 'Box packaging unit' },
+  { id: 'UNT-008', name: 'Roll', abbreviation: 'roll', type: 'quantity', description: 'Roll packaging unit' },
+];
+
+export const items: Item[] = [
+  { id: 'ITM-001', name: 'Cordless Drill 18V', sku: 'BOS-CD18V', category: 'Power Tools', unitId: 'UNT-001', unitName: 'Piece', unitPrice: 189.99, description: 'Professional grade cordless drill', status: 'active' },
+  { id: 'ITM-002', name: 'Angle Grinder 9"', sku: 'HIL-AG9', category: 'Power Tools', unitId: 'UNT-001', unitName: 'Piece', unitPrice: 245.00, description: 'Heavy-duty angle grinder', status: 'active' },
+  { id: 'ITM-003', name: 'Safety Helmet Type II', sku: 'STN-SH2', category: 'Safety Gear', unitId: 'UNT-001', unitName: 'Piece', unitPrice: 34.50, description: 'OSHA compliant safety helmet', status: 'active' },
+  { id: 'ITM-004', name: 'Hex Bolt M12x80', sku: 'FST-HB12', category: 'Fasteners', unitId: 'UNT-007', unitName: 'Box', unitPrice: 22.50, description: 'Stainless steel hex bolts, box of 50', status: 'active' },
+  { id: 'ITM-005', name: 'Circular Saw Blade 7"', sku: 'MAK-CSB7', category: 'Accessories', unitId: 'UNT-001', unitName: 'Piece', unitPrice: 42.00, description: 'Carbide-tipped saw blade', status: 'active' },
+  { id: 'ITM-006', name: 'Welding Rods E7018', sku: 'MIL-WR18', category: 'Welding', unitId: 'UNT-002', unitName: 'Kilogram', unitPrice: 28.00, description: 'Low hydrogen welding electrodes', status: 'active' },
+  { id: 'ITM-007', name: 'Cable Tie 300mm', sku: 'DEW-CT30', category: 'Electrical', unitId: 'UNT-007', unitName: 'Box', unitPrice: 6.00, description: 'Nylon cable ties, box of 100', status: 'active' },
+  { id: 'ITM-008', name: 'PVC Pipe 4" x 10ft', sku: 'STN-PV410', category: 'Plumbing', unitId: 'UNT-006', unitName: 'Foot', unitPrice: 1.875, description: 'Schedule 40 PVC pipe', status: 'inactive' },
+];
 
 export const orders: Order[] = [
   { id: 'ORD-1042', supplier: 'Bosch Industrial', items: 24, total: 18450, status: 'delivered', date: '2024-03-01', expectedDelivery: '2024-03-08' },
