@@ -78,7 +78,7 @@ export default function LoginPage() {
                     <button
                       type="button"
                       className="text-xs text-primary hover:underline"
-                      onClick={() => toast({ title: "Password Reset", description: "A reset link has been sent to your email" })}
+                      onClick={() => navigate("/forgot-password")}
                     >
                       Forgot password?
                     </button>
