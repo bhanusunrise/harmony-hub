@@ -17,27 +17,51 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
 
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email || !password) {
-      toast({ title: "Error", description: "Please fill in all fields", variant: "destructive" });
-      return;
-    }
-    const success = login(email, password);
-    if (success) {
-      toast({ title: "OTP Sent", description: "A verification code has been sent to your email" });
-    }
-  };
+  const handleLogin = async (e: React.FormEvent) => {
+  e.preventDefault();
 
-  const handleVerifyOtp = () => {
-    const success = verifyOtp(otp);
-    if (success) {
-      toast({ title: "Welcome back!", description: "Login successful" });
-      navigate("/");
-    } else {
-      toast({ title: "Invalid OTP", description: "Please enter a valid 6-digit code", variant: "destructive" });
-    }
-  };
+  if (!email || !password) {
+    toast({
+      title: "Error",
+      description: "Please fill in all fields",
+      variant: "destructive",
+    });
+    return;
+  }
+
+  const success = await login(email, password);
+
+  if (success) {
+    toast({
+      title: "OTP Sent",
+      description: "A verification code has been sent to your email",
+    });
+  } else {
+    toast({
+      title: "Login Failed",
+      description: "Invalid email or password",
+      variant: "destructive",
+    });
+  }
+};
+
+const handleVerifyOtp = async () => {
+  const success = await verifyOtp(otp);
+
+  if (success) {
+    toast({
+      title: "Welcome back!",
+      description: "Login successful",
+    });
+    navigate("/");
+  } else {
+    toast({
+      title: "Invalid OTP",
+      description: "Please enter a valid 6-digit code",
+      variant: "destructive",
+    });
+  }
+};
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">

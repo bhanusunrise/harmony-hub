@@ -1,11 +1,12 @@
 import { createContext, useContext, useState, ReactNode } from "react";
+import { loginApi, verifyLoginOtpApi } from "@/api/auth/login";
 
 export interface UserProfile {
   id: string;
   name: string;
   email: string;
   avatar: string;
-  role: "admin" | "manager" | "staff";
+  role: "admin" | "cashier";
   department: string;
   phone: string;
   joinDate: string;
@@ -14,23 +15,12 @@ export interface UserProfile {
 interface AuthContextType {
   isAuthenticated: boolean;
   user: UserProfile | null;
-  login: (email: string, password: string) => boolean;
-  verifyOtp: (otp: string) => boolean;
+  login: (email: string, password: string) => Promise<boolean>;
+  verifyOtp: (otp: string) => Promise<boolean>;
   logout: () => void;
   updateProfile: (profile: Partial<UserProfile>) => void;
   otpPending: boolean;
 }
-
-const mockUser: UserProfile = {
-  id: "USR-01",
-  name: "Marcus Chen",
-  email: "marcus.chen@hardwareops.com",
-  avatar: "",
-  role: "admin",
-  department: "Operations",
-  phone: "+1 (555) 234-5678",
-  joinDate: "2023-06-15",
-};
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
@@ -38,29 +28,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [otpPending, setOtpPending] = useState(false);
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [email, setEmail] = useState("");
 
-  const login = (email: string, _password: string) => {
-    if (email) {
+  // 🔥 LOGIN → CALL BACKEND
+  const login = async (emailInput: string, password: string) => {
+    try {
+      await loginApi(emailInput, password);
+
+      setEmail(emailInput);
       setOtpPending(true);
+
       return true;
+    } catch (err) {
+      console.error(err);
+      return false;
     }
-    return false;
   };
 
-  const verifyOtp = (otp: string) => {
-    if (otp.length === 6) {
-      setOtpPending(false);
+  // 🔥 VERIFY OTP → CALL BACKEND
+  const verifyOtp = async (otp: string) => {
+    try {
+      const res = await verifyLoginOtpApi(email, otp);
+
+      // 🔥 map backend user → frontend model
+      const mappedUser: UserProfile = {
+        id: String(res.user.id),
+        name: res.user.name,
+        email: res.user.email,
+        avatar: "",
+        role: res.user.role,
+        department: "",
+        phone: "",
+        joinDate: new Date().toISOString().split("T")[0],
+      };
+
+      setUser(mappedUser);
       setIsAuthenticated(true);
-      setUser(mockUser);
+      setOtpPending(false);
+
       return true;
+    } catch (err) {
+      console.error(err);
+      return false;
     }
-    return false;
   };
 
   const logout = () => {
     setIsAuthenticated(false);
     setOtpPending(false);
     setUser(null);
+    setEmail("");
   };
 
   const updateProfile = (updates: Partial<UserProfile>) => {
@@ -68,7 +85,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, user, login, verifyOtp, logout, updateProfile, otpPending }}>
+    <AuthContext.Provider
+      value={{
+        isAuthenticated,
+        user,
+        login,
+        verifyOtp,
+        logout,
+        updateProfile,
+        otpPending,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
