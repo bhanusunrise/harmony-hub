@@ -2,6 +2,7 @@ import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";
 import { StatusBadge } from "@/components/StatusBadge";
+import { EditDeleteActions } from "@/components/EditDeleteActions";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -28,26 +29,6 @@ const initialWarehouses: Warehouse[] = [
   { id: "WH-004", name: "Warehouse D", code: "WH-D", location: "321 Harbor Rd, Bay 2", capacity: 2000, used: 850, manager: "Sarah Lindqvist", status: "maintenance" },
 ];
 
-const columns: Column<Warehouse>[] = [
-  { key: "id", header: "ID", render: (w) => <span className="font-medium text-foreground">{w.id}</span> },
-  { key: "name", header: "Name" },
-  { key: "code", header: "Code", render: (w) => <span className="font-mono text-xs text-muted-foreground">{w.code}</span> },
-  { key: "location", header: "Location" },
-  {
-    key: "capacity",
-    header: "Capacity",
-    className: "text-right",
-    render: (w) => (
-      <div className="text-right">
-        <span className="tabular-nums font-semibold">{w.used.toLocaleString()}</span>
-        <span className="text-muted-foreground"> / {w.capacity.toLocaleString()}</span>
-      </div>
-    ),
-  },
-  { key: "manager", header: "Manager" },
-  { key: "status", header: "Status", render: (w) => <StatusBadge status={w.status} /> },
-];
-
 export default function WarehousesPage() {
   const [data, setData] = useState<Warehouse[]>(initialWarehouses);
   const [open, setOpen] = useState(false);
@@ -66,19 +47,47 @@ export default function WarehousesPage() {
     }
     const newWarehouse: Warehouse = {
       id: `WH-${String(data.length + 1).padStart(3, "0")}`,
-      name,
-      code,
-      location,
+      name, code, location,
       capacity: parseInt(capacity) || 1000,
-      used: 0,
-      manager,
-      status,
+      used: 0, manager, status,
     };
     setData((prev) => [newWarehouse, ...prev]);
     setOpen(false);
     setName(""); setCode(""); setLocation(""); setCapacity(""); setManager("");
     toast({ title: "Warehouse Added", description: `${name} has been created` });
   };
+
+  const handleDelete = (id: string) => {
+    setData((prev) => prev.filter((w) => w.id !== id));
+    toast({ title: "Warehouse Deleted", description: `${id} has been removed` });
+  };
+
+  const columns: Column<Warehouse>[] = [
+    { key: "id", header: "ID", render: (w) => <span className="font-medium text-foreground">{w.id}</span> },
+    { key: "name", header: "Name" },
+    { key: "code", header: "Code", render: (w) => <span className="font-mono text-xs text-muted-foreground">{w.code}</span> },
+    { key: "location", header: "Location" },
+    {
+      key: "capacity", header: "Capacity", className: "text-right",
+      render: (w) => (
+        <div className="text-right">
+          <span className="tabular-nums font-semibold">{w.used.toLocaleString()}</span>
+          <span className="text-muted-foreground"> / {w.capacity.toLocaleString()}</span>
+        </div>
+      ),
+    },
+    { key: "manager", header: "Manager" },
+    { key: "status", header: "Status", render: (w) => <StatusBadge status={w.status} /> },
+    {
+      key: "actions", header: "", render: (w) => (
+        <EditDeleteActions
+          itemLabel="warehouse"
+          onEdit={() => toast({ title: "Edit Warehouse", description: `Editing ${w.name}` })}
+          onDelete={() => handleDelete(w.id)}
+        />
+      ),
+    },
+  ];
 
   return (
     <div className="space-y-6 max-w-7xl">
@@ -94,28 +103,13 @@ export default function WarehousesPage() {
               <DialogHeader><DialogTitle>Add Warehouse</DialogTitle></DialogHeader>
               <div className="space-y-4 pt-2">
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label>Name *</Label>
-                    <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Warehouse E" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Code *</Label>
-                    <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="WH-E" />
-                  </div>
+                  <div className="space-y-2"><Label>Name *</Label><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Warehouse E" /></div>
+                  <div className="space-y-2"><Label>Code *</Label><Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="WH-E" /></div>
                 </div>
-                <div className="space-y-2">
-                  <Label>Location *</Label>
-                  <Input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Address" />
-                </div>
+                <div className="space-y-2"><Label>Location *</Label><Input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Address" /></div>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label>Capacity (units)</Label>
-                    <Input type="number" value={capacity} onChange={(e) => setCapacity(e.target.value)} placeholder="5000" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Manager</Label>
-                    <Input value={manager} onChange={(e) => setManager(e.target.value)} placeholder="Manager name" />
-                  </div>
+                  <div className="space-y-2"><Label>Capacity (units)</Label><Input type="number" value={capacity} onChange={(e) => setCapacity(e.target.value)} placeholder="5000" /></div>
+                  <div className="space-y-2"><Label>Manager</Label><Input value={manager} onChange={(e) => setManager(e.target.value)} placeholder="Manager name" /></div>
                 </div>
                 <div className="space-y-2">
                   <Label>Status</Label>
