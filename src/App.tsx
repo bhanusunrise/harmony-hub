@@ -17,6 +17,8 @@ import UnitsPage from "./pages/UnitsPage";
 import ItemsPage from "./pages/ItemsPage";
 import CartPage from "./pages/CartPage";
 import LoginPage from "./pages/LoginPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 import ProfilePage from "./pages/ProfilePage";
 import WarehousesPage from "./pages/WarehousesPage";
 import NotFound from "./pages/NotFound";
