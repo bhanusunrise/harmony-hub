@@ -9,6 +9,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { User, Mail, Calendar, Save, Upload } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useUploadProfilePicture } from "@/hooks/users/upload/useUploadProfilePicture";
+import { useUpdateUser } from "@/hooks/users/useUpdateUser";
 
 export default function ProfilePage() {
   const { user, updateProfile } = useAuth();
@@ -23,6 +24,8 @@ export default function ProfilePage() {
   const { uploadProfilePicture, loading: uploading } =
     useUploadProfilePicture();
 
+  const { updateUser, loading: updating } = useUpdateUser();
+
   if (!user) return null;
 
   // 🔥 HANDLE IMAGE SELECT
@@ -34,18 +37,21 @@ export default function ProfilePage() {
     setPreview(URL.createObjectURL(selected));
   };
 
-  // 🔥 HANDLE SAVE
+  // 🔥 HANDLE SAVE (UPDATED)
   const handleSave = async () => {
     try {
-      // 1. Upload image if selected
       let imageUrl = user.profile_picture_url;
 
+      // 1. Upload image if selected
       if (file) {
         const res = await uploadProfilePicture(user.id, file);
         imageUrl = res.url;
       }
 
-      // 2. Update profile (local context)
+      // 2. 🔥 UPDATE NAME IN BACKEND
+      await updateUser(user.id, { name });
+
+      // 3. Update local context
       updateProfile({
         name,
         profile_picture_url: imageUrl,
@@ -74,7 +80,6 @@ export default function ProfilePage() {
         {/* Avatar Card */}
         <Card className="md:col-span-1">
           <CardContent className="flex flex-col items-center pt-6 gap-3">
-            {/* 🔥 PROFILE IMAGE */}
             <div className="relative">
               {preview ? (
                 <img
@@ -91,7 +96,6 @@ export default function ProfilePage() {
                 </div>
               )}
 
-              {/* 🔥 UPLOAD BUTTON */}
               <label className="absolute bottom-0 right-0 cursor-pointer bg-primary text-white rounded-full p-1.5 shadow">
                 <Upload className="h-3.5 w-3.5" />
                 <input
@@ -104,7 +108,7 @@ export default function ProfilePage() {
             </div>
 
             <div className="text-center">
-              <p className="font-semibold text-foreground">{user.name}</p>
+              <p className="font-semibold text-foreground">{name}</p>
               <p className="text-sm text-muted-foreground">{user.email}</p>
             </div>
 
@@ -147,9 +151,13 @@ export default function ProfilePage() {
             </div>
 
             <div className="flex justify-end pt-2">
-              <Button onClick={handleSave} className="gap-2" disabled={uploading}>
+              <Button
+                onClick={handleSave}
+                className="gap-2"
+                disabled={uploading || updating}
+              >
                 <Save className="h-4 w-4" />
-                {uploading ? "Saving..." : "Save Changes"}
+                {uploading || updating ? "Saving..." : "Save Changes"}
               </Button>
             </div>
           </CardContent>

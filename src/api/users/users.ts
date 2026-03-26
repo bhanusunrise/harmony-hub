@@ -22,6 +22,16 @@ export async function deleteUserApi(id: number): Promise<void> {
   });
 }
 
+export async function updateUserApi(
+  id: number,
+  data: Partial<{ name: string; password?: string }>
+): Promise<any> {
+  return apiClient(`/users/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
+
 // 🔥 NEW: Upload Profile Picture
 export async function uploadProfilePictureApi(
   userId: number,
