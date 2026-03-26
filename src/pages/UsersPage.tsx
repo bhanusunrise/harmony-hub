@@ -16,15 +16,31 @@ export default function UsersPage() {
     toast({ title: "Deleted", description: "User removed" });
   };
 
+  const getInitials = (name: string) =>
+    name
+      .split(" ")
+      .map((n) => n[0])
+      .join("");
+
   const columns: Column<User>[] = [
     {
       key: "name",
       header: "Name",
       render: (u) => (
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-xs font-medium text-primary">
-            {u.name.split(" ").map((n) => n[0]).join("")}
-          </div>
+          {/* 🔥 AVATAR */}
+          {u.profile_picture_url ? (
+            <img
+              src={u.profile_picture_url}
+              alt={u.name}
+              className="h-8 w-8 rounded-full object-cover border"
+            />
+          ) : (
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-xs font-medium text-primary">
+              {getInitials(u.name)}
+            </div>
+          )}
+
           <div>
             <p className="font-medium text-sm">{u.name}</p>
             <p className="text-xs text-muted-foreground">{u.email}</p>
