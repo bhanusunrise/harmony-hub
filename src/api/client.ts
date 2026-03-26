@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || " ";
+const API_BASE_URL = import.meta.env.VITE_API_URL || "";
 
 export async function apiClient<T>(
   endpoint: string,
@@ -6,13 +6,16 @@ export async function apiClient<T>(
 ): Promise<T> {
   const token = localStorage.getItem("access_token");
 
+  const isFormData = options.body instanceof FormData;
+
   const res = await fetch(`${API_BASE_URL}${endpoint}`, {
+    ...options,
     headers: {
-      "Content-Type": "application/json",
+      // 🔥 Only set JSON header if NOT FormData
+      ...(!isFormData && { "Content-Type": "application/json" }),
       ...(token && { Authorization: `Bearer ${token}` }),
       ...options.headers,
     },
-    ...options,
   });
 
   if (!res.ok) {

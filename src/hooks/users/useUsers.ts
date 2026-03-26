@@ -21,9 +21,18 @@ export function useUsers() {
     setData((prev) => prev.filter((u) => u.id !== id));
   };
 
+  // 🔥 NEW: update user locally (after upload)
+  const updateUserLocal = (updatedUser: Partial<User> & { id: number }) => {
+    setData((prev) =>
+      prev.map((u) =>
+        u.id === updatedUser.id ? { ...u, ...updatedUser } : u
+      )
+    );
+  };
+
   useEffect(() => {
     fetchUsers();
   }, []);
 
-  return { data, loading, fetchUsers, deleteUser };
+  return { data, loading, fetchUsers, deleteUser, updateUserLocal };
 }

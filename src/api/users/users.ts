@@ -1,5 +1,9 @@
 import { apiClient } from "../client";
-import { User, CreateUserRequest } from "./_types";
+import {
+  User,
+  CreateUserRequest,
+  UploadProfilePictureResponse,
+} from "./_types";
 
 export async function getUsersApi(): Promise<User[]> {
   return apiClient<User[]>("/users");
@@ -16,4 +20,22 @@ export async function deleteUserApi(id: number): Promise<void> {
   return apiClient<void>(`/users/${id}`, {
     method: "DELETE",
   });
+}
+
+// 🔥 NEW: Upload Profile Picture
+export async function uploadProfilePictureApi(
+  userId: number,
+  file: File
+): Promise<UploadProfilePictureResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  return apiClient<UploadProfilePictureResponse>(
+    `/users/${userId}/upload-profile-picture`,
+    {
+      method: "POST",
+      body: formData,
+      // ⚠️ DO NOT set Content-Type (browser will set automatically)
+    }
+  );
 }
