@@ -1,15 +1,25 @@
+import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";
 import { StatusBadge } from "@/components/StatusBadge";
-import { AddUserDialog } from "@/components/AddUserDialog";
 import { EditDeleteActions } from "@/components/EditDeleteActions";
+import { UserFormDialog } from "@/components/UserFormDialog";
+
 import { useUsers } from "@/hooks/users/useUsers";
 import { useToast } from "@/hooks/use-toast";
+
 import type { User } from "@/api/users/_types";
+import { DeleteDialog } from "@/components/DeleteDialog";
 
 export default function UsersPage() {
   const { data, deleteUser, fetchUsers } = useUsers();
   const { toast } = useToast();
+
+  const [editUser, setEditUser] = useState<User | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
+
+  const [deleteUserItem, setDeleteUserItem] = useState<User | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   const handleDelete = async (id: number) => {
     await deleteUser(id);
@@ -28,7 +38,6 @@ export default function UsersPage() {
       header: "Name",
       render: (u) => (
         <div className="flex items-center gap-3">
-          {/* 🔥 AVATAR */}
           {u.profile_picture_url ? (
             <img
               src={u.profile_picture_url}
@@ -63,10 +72,14 @@ export default function UsersPage() {
       render: (u) => (
         <EditDeleteActions
           itemLabel="user"
-          onEdit={() =>
-            toast({ title: "Edit", description: u.name })
-          }
-          onDelete={() => handleDelete(u.id)}
+          onEdit={() => {
+            setEditUser(u);
+            setEditOpen(true);
+          }}
+          onDelete={() => {
+            setDeleteUserItem(u);
+            setDeleteOpen(true);
+          }}
         />
       ),
     },
@@ -77,10 +90,29 @@ export default function UsersPage() {
       <PageHeader
         title="Users"
         description="Manage users"
-        actions={<AddUserDialog onSuccess={fetchUsers} />}
+        actions={<UserFormDialog onSuccess={fetchUsers} />}
       />
 
       <DataTable data={data} columns={columns} />
+
+      <UserFormDialog
+        editData={editUser}
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        triggerButton={false}
+        onSuccess={fetchUsers}
+      />
+
+      <DeleteDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        itemLabel="user"
+        itemName={deleteUserItem?.name}
+        onDelete={async () => {
+          if (!deleteUserItem) return;
+            await deleteUser(deleteUserItem.id);
+          }}
+      />
     </div>
   );
 }

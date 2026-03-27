@@ -3,6 +3,7 @@ import {
   User,
   CreateUserRequest,
   UploadProfilePictureResponse,
+  UpdateUserRequest,
 } from "./_types";
 
 export async function getUsersApi(): Promise<User[]> {
@@ -24,9 +25,9 @@ export async function deleteUserApi(id: number): Promise<void> {
 
 export async function updateUserApi(
   id: number,
-  data: Partial<{ name: string; password?: string }>
-): Promise<any> {
-  return apiClient(`/users/${id}`, {
+  data: UpdateUserRequest
+): Promise<User> {
+  return apiClient<User>(`/users/${id}`, {
     method: "PUT",
     body: JSON.stringify(data),
   });

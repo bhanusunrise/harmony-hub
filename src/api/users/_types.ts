@@ -22,3 +22,9 @@ export interface UploadProfilePictureResponse {
   path: string;
   url: string;
 }
+
+export interface UpdateUserRequest {
+  name?: string;
+  email?: string;
+  role?: "admin" | "cashier";
+}

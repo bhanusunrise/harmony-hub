@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { updateUserApi } from "@/api/users/users";
+import { UpdateUserRequest } from "@/api/users/_types";
 
 export function useUpdateUser() {
   const [loading, setLoading] = useState(false);
 
   const updateUser = async (
     id: number,
-    data: { name?: string; password?: string }
+    data: UpdateUserRequest
   ) => {
     try {
       setLoading(true);
