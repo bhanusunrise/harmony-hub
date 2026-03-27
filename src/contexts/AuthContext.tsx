@@ -1,5 +1,12 @@
-import { createContext, useContext, useState, ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  ReactNode,
+  useEffect,
+} from "react";
 import { loginApi, verifyLoginOtpApi } from "@/api/auth/login";
+import { apiClient, setAccessToken as setApiToken } from "@/api/client";
 
 export interface UserProfile {
   id: string;
@@ -15,11 +22,13 @@ export interface UserProfile {
 interface AuthContextType {
   isAuthenticated: boolean;
   user: UserProfile | null;
+  accessToken: string | null;
   login: (email: string, password: string) => Promise<boolean>;
   verifyOtp: (otp: string) => Promise<boolean>;
-  logout: () => void;
+  logout: () => Promise<void>;
   updateProfile: (profile: Partial<UserProfile>) => void;
   otpPending: boolean;
+  loading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -28,9 +37,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [otpPending, setOtpPending] = useState(false);
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [accessToken, setAccessTokenState] = useState<string | null>(null);
   const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  // 🔥 LOGIN → CALL BACKEND
+  // 🔐 Sync token to API client
+  const syncToken = (token: string | null) => {
+    setAccessTokenState(token);
+    setApiToken(token);
+  };
+
+  // 🔄 REFRESH SESSION (AUTO LOGIN)
+  const refreshSession = async () => {
+    try {
+      const res = await apiClient<{ accessToken: string }>(
+        "/auth/refresh",
+        { method: "POST" }
+      );
+
+      const newToken = res.accessToken;
+
+      syncToken(newToken);
+      setIsAuthenticated(true);
+
+      // (optional) fetch user profile here later
+    } catch (err) {
+      syncToken(null);
+      setIsAuthenticated(false);
+      setUser(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 🔥 RUN ON APP START
+  useEffect(() => {
+    refreshSession();
+  }, []);
+
+  // 🔥 LOGIN → STEP 1
   const login = async (emailInput: string, password: string) => {
     try {
       await loginApi(emailInput, password);
@@ -45,12 +90,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  // 🔥 VERIFY OTP → CALL BACKEND
+  // 🔥 VERIFY OTP → STEP 2 (GET TOKENS)
   const verifyOtp = async (otp: string) => {
     try {
       const res = await verifyLoginOtpApi(email, otp);
 
-      // 🔥 map backend user → frontend model
+      // 🔐 STORE TOKEN (VERY IMPORTANT)
+      syncToken(res.accessToken);
+
       const mappedUser: UserProfile = {
         id: String(res.user.id),
         name: res.user.name,
@@ -73,13 +120,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const logout = () => {
+  // 🚪 LOGOUT
+  const logout = async () => {
+    try {
+      await apiClient("/auth/logout", { method: "POST" });
+    } catch (err) {
+      console.error(err);
+    }
+
+    syncToken(null);
     setIsAuthenticated(false);
     setOtpPending(false);
     setUser(null);
     setEmail("");
   };
 
+  // 🔄 UPDATE PROFILE
   const updateProfile = (updates: Partial<UserProfile>) => {
     setUser((prev) => (prev ? { ...prev, ...updates } : null));
   };
@@ -89,11 +145,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         isAuthenticated,
         user,
+        accessToken,
         login,
         verifyOtp,
         logout,
         updateProfile,
         otpPending,
+        loading,
       }}
     >
       {children}

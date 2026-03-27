@@ -25,32 +25,80 @@ import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
+// 🔐 ROLE GUARD (INLINE)
+function RoleRoute({
+  children,
+  allowedRoles,
+}: {
+  children: JSX.Element;
+  allowedRoles: string[];
+}) {
+  const { user } = useAuth();
+
+  if (!user || !allowedRoles.includes(user.role)) {
+    return <Navigate to="/" replace />;
+  }
+
+  return children;
+}
+
+// 🔐 PROTECTED ROUTES
 function ProtectedRoutes() {
-  const { isAuthenticated } = useAuth();
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  const { isAuthenticated, loading } = useAuth();
+
+  // 🔄 WAIT FOR AUTH CHECK
+  if (loading) {
+    return <div className="p-6">Loading...</div>;
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
 
   return (
     <AppLayout>
       <Routes>
         <Route path="/" element={<Dashboard />} />
+
         <Route path="/orders" element={<Orders />} />
+
         <Route path="/inventory" element={<Inventory />} />
+
         <Route path="/stocks" element={<StocksPage />} />
+
         <Route path="/warehouses" element={<WarehousesPage />} />
+
         <Route path="/units" element={<UnitsPage />} />
+
         <Route path="/items" element={<ItemsPage />} />
+
         <Route path="/cart" element={<CartPage />} />
+
         <Route path="/billing" element={<Billing />} />
+
         <Route path="/returns" element={<Returns />} />
+
         <Route path="/reports" element={<Reports />} />
-        <Route path="/users" element={<UsersPage />} />
+
+        {/* 🔥 ADMIN ONLY */}
+        <Route
+          path="/users"
+          element={
+            <RoleRoute allowedRoles={["admin"]}>
+              <UsersPage />
+            </RoleRoute>
+          }
+        />
+
         <Route path="/profile" element={<ProfilePage />} />
+
         <Route path="*" element={<NotFound />} />
       </Routes>
     </AppLayout>
   );
 }
 
+// 🔐 MAIN APP
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>

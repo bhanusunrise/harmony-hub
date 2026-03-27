@@ -49,18 +49,6 @@ const billingNav = [
   { title: "Returns", url: "/returns", icon: RotateCcw },
 ];
 
-const systemNav = [
-  { title: "Reports", url: "/reports", icon: BarChart3 },
-  { title: "Users", url: "/users", icon: Users },
-];
-
-const navGroups = [
-  { label: null, items: mainNav },
-  { label: "Catalog", items: catalogNav },
-  { label: "Billing", items: billingNav },
-  { label: "System", items: systemNav },
-];
-
 export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
@@ -72,6 +60,21 @@ export function AppSidebar() {
     logout();
     navigate("/login");
   };
+
+  // 🔥 ROLE-BASED SYSTEM NAV
+  const systemNav = [
+    { title: "Reports", url: "/reports", icon: BarChart3 },
+    ...(user?.role === "admin"
+      ? [{ title: "Users", url: "/users", icon: Users }]
+      : []),
+  ];
+
+  const navGroups = [
+    { label: null, items: mainNav },
+    { label: "Catalog", items: catalogNav },
+    { label: "Billing", items: billingNav },
+    { label: "System", items: systemNav },
+  ];
 
   return (
     <Sidebar collapsible="icon" className="border-r-0">
@@ -85,10 +88,13 @@ export function AppSidebar() {
           </span>
         )}
       </div>
+
       <SidebarContent className="pt-2">
         {navGroups.map((group, gi) => (
           <SidebarGroup key={gi}>
-            {group.label && !collapsed && <SidebarGroupLabel>{group.label}</SidebarGroupLabel>}
+            {group.label && !collapsed && (
+              <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+            )}
             <SidebarGroupContent>
               <SidebarMenu>
                 {group.items.map((item) => (
@@ -123,17 +129,25 @@ export function AppSidebar() {
       <div className="mt-auto border-t border-sidebar-border p-3">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild isActive={location.pathname === "/profile"}>
+            <SidebarMenuButton
+              asChild
+              isActive={location.pathname === "/profile"}
+            >
               <NavLink
                 to="/profile"
                 className="gap-3 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
                 activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium"
               >
                 <UserCircle className="h-4 w-4 shrink-0" />
-                {!collapsed && <span className="truncate">{user?.name ?? "Profile"}</span>}
+                {!collapsed && (
+                  <span className="truncate">
+                    {user?.name ?? "Profile"}
+                  </span>
+                )}
               </NavLink>
             </SidebarMenuButton>
           </SidebarMenuItem>
+
           <SidebarMenuItem>
             <SidebarMenuButton onClick={handleLogout}>
               <LogOut className="h-4 w-4 shrink-0" />

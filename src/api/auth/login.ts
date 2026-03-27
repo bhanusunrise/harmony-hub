@@ -3,6 +3,7 @@ import { apiClient } from "@/api/client";
 // ✅ Define response type
 export interface VerifyLoginOtpResponse {
   message: string;
+  accessToken: string; // ✅ ADD THIS
   user: {
     id: number;
     name: string;
