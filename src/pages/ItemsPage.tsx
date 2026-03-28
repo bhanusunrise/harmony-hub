@@ -1,52 +1,135 @@
 import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";
-import { StatusBadge } from "@/components/StatusBadge";
 import { ItemFormDialog } from "@/components/ItemFormDialog";
 import { EditDeleteActions } from "@/components/EditDeleteActions";
-import { items as initialItems, units as initialUnits } from "@/data/mock";
-import type { Item, Unit } from "@/data/mock";
 import { toast } from "sonner";
 
+import { useItems } from "@/hooks/items/useItems";
+import { useCreateItem } from "@/hooks/items/useCreateItem";
+import { useUpdateItem } from "@/hooks/items/useUpdateItem";
+import { useDeleteItem } from "@/hooks/items/useDeleteItem";
+
+import type { Item } from "@/api/items/_types";
+
 export default function ItemsPage() {
-  const [data, setData] = useState<Item[]>(initialItems);
-  const [unitsData] = useState<Unit[]>(initialUnits);
   const [editItem, setEditItem] = useState<Item | null>(null);
   const [editOpen, setEditOpen] = useState(false);
 
-  const handleAdd = (item: Omit<Item, 'id'>) => {
-    const newItem: Item = { ...item, id: `ITM-${String(data.length + 1).padStart(3, '0')}` };
-    setData(prev => [newItem, ...prev]);
+  // 🔹 HOOKS
+  const { data, refetch } = useItems({
+    limit: 50,
+    offset: 0,
+    order_by: "id",
+    order_dir: "desc",
+  });
+
+  const { createItem } = useCreateItem();
+  const { updateItem } = useUpdateItem();
+  const { deleteItem } = useDeleteItem();
+
+  // 🔹 CREATE
+  const handleAdd = async (item: Omit<Item, "id" | "created_at" | "units">) => {
+    try {
+      await createItem(item);
+      toast.success("Item created");
+      refetch();
+    } catch {
+      toast.error("Failed to create item");
+    }
   };
 
-  const handleUpdate = (item: Omit<Item, 'id'>) => {
+  // 🔹 UPDATE
+  const handleUpdate = async (item: Omit<Item, "id" | "created_at" | "units">) => {
     if (!editItem) return;
-    setData(prev => prev.map(i => i.id === editItem.id ? { ...item, id: editItem.id } : i));
+
+    try {
+      await updateItem(editItem.id, item);
+      toast.success("Item updated");
+      setEditOpen(false);
+      setEditItem(null);
+      refetch();
+    } catch {
+      toast.error("Failed to update item");
+    }
   };
 
-  const handleDelete = (id: string) => {
-    setData(prev => prev.filter(i => i.id !== id));
-    toast.success("Item deleted");
+  // 🔹 DELETE
+  const handleDelete = async (id: number) => {
+    try {
+      await deleteItem({ id });
+      toast.success("Item deleted");
+      refetch();
+    } catch {
+      toast.error("Failed to delete item");
+    }
   };
 
+  // 🔹 TABLE COLUMNS
   const columns: Column<Item>[] = [
-    { key: 'sku', header: 'SKU', render: (i) => <span className="font-mono text-xs text-muted-foreground">{i.sku}</span> },
-    { key: 'name', header: 'Name', render: (i) => <span className="font-medium text-foreground">{i.name}</span> },
-    { key: 'category', header: 'Category' },
-    { key: 'unitName', header: 'Unit', render: (i) => <span className="text-sm">{i.unitName}</span> },
-    { key: 'unitPrice', header: 'Price', className: 'text-right', render: (i) => <span className="tabular-nums">${i.unitPrice.toFixed(2)}</span> },
-    { key: 'status', header: 'Status', render: (i) => <StatusBadge status={i.status} /> },
     {
-      key: 'actions', header: '', className: 'w-24',
-      render: (i) => <EditDeleteActions itemLabel="item" onEdit={() => { setEditItem(i); setEditOpen(true); }} onDelete={() => handleDelete(i.id)} />,
+      key: "id",
+      header: "ID",
+      render: (i) => (
+        <span className="font-mono text-xs text-muted-foreground">
+          {i.id}
+        </span>
+      ),
+    },
+    {
+      key: "name",
+      header: "Name",
+      render: (i) => (
+        <span className="font-medium">{i.name}</span>
+      ),
+    },
+    {
+      key: "category",
+      header: "Category",
+    },
+    {
+      key: "unit",
+      header: "Unit",
+      render: (i) => (
+        <span className="text-sm">
+          {i.units?.abbravation || "-"}
+        </span>
+      ),
+    },
+    {
+      key: "actions",
+      header: "",
+      className: "w-24",
+      render: (i) => (
+        <EditDeleteActions
+          itemLabel="item"
+          onEdit={() => {
+            setEditItem(i);
+            setEditOpen(true);
+          }}
+          onDelete={() => handleDelete(i.id)}
+        />
+      ),
     },
   ];
 
   return (
     <div className="space-y-6 max-w-7xl">
-      <PageHeader title="Items" description="Manage product catalog linked to units" actions={<ItemFormDialog onSubmit={handleAdd} units={unitsData} />} />
+      <PageHeader
+        title="Items"
+        description="Manage inventory items"
+        actions={<ItemFormDialog onSubmit={handleAdd} />}
+      />
+
       <DataTable data={data} columns={columns} />
-      <ItemFormDialog onSubmit={handleUpdate} units={unitsData} editData={editItem} open={editOpen} onOpenChange={setEditOpen} triggerButton={false} />
+
+      <ItemFormDialog
+        onSubmit={handleUpdate}
+        editData={editItem}
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        triggerButton={false}
+      />
     </div>
   );
 }
