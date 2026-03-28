@@ -6,7 +6,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { AppLayout } from "@/components/AppLayout";
 import Dashboard from "./pages/Dashboard";
-import Orders from "./pages/Orders";
 import Inventory from "./pages/Inventory";
 import StocksPage from "./pages/StocksPage";
 import Billing from "./pages/Billing";
@@ -23,6 +22,7 @@ import ProfilePage from "./pages/ProfilePage";
 import WarehousesPage from "./pages/WarehousesPage";
 import NotFound from "./pages/NotFound";
 import SuppliersPage from "./pages/SuppliersPage";
+import SupplierOrdersPage from "./pages/SupplierOrdersPage";
 
 const queryClient = new QueryClient();
 
@@ -61,7 +61,7 @@ function ProtectedRoutes() {
       <Routes>
         <Route path="/" element={<Dashboard />} />
 
-        <Route path="/orders" element={<Orders />} />
+        <Route path="/orders" element={<SupplierOrdersPage />} />
 
         <Route path="/inventory" element={<Inventory />} />
 
