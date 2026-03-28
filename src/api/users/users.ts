@@ -4,6 +4,7 @@ import {
   CreateUserRequest,
   UploadProfilePictureResponse,
   UpdateUserRequest,
+  UpdateProfileRequest,
 } from "./_types";
 
 export async function getUsersApi(): Promise<User[]> {
@@ -50,3 +51,10 @@ export async function uploadProfilePictureApi(
     }
   );
 }
+
+export const updateProfileApi = async (data: UpdateProfileRequest) => {
+  return apiClient("/users/profile", {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+};

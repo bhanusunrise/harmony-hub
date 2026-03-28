@@ -28,3 +28,7 @@ export interface UpdateUserRequest {
   email?: string;
   role?: "admin" | "cashier";
 }
+
+export interface UpdateProfileRequest {
+  name: string;
+}

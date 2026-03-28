@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,22 +9,29 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { User, Mail, Calendar, Save, Upload } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useUploadProfilePicture } from "@/hooks/users/upload/useUploadProfilePicture";
-import { useUpdateUser } from "@/hooks/users/useUpdateUser";
+import { useUpdateProfile } from "@/hooks/users/useUpdateProfile";
 
 export default function ProfilePage() {
   const { user, updateProfile } = useAuth();
   const { toast } = useToast();
 
-  const [name, setName] = useState(user?.name ?? "");
-  const [preview, setPreview] = useState<string | null>(
-    user?.profile_picture_url ?? null
-  );
+  const [name, setName] = useState("");
+  const [preview, setPreview] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
 
   const { uploadProfilePicture, loading: uploading } =
     useUploadProfilePicture();
 
-  const { updateUser, loading: updating } = useUpdateUser();
+  const { updateProfile: updateProfileApi, loading: updating } =
+    useUpdateProfile();
+
+  // ✅ FIX: Sync state when user changes
+  useEffect(() => {
+    if (user) {
+      setName(user.name);
+      setPreview(user.profile_picture_url ?? null);
+    }
+  }, [user]);
 
   if (!user) return null;
 
@@ -34,10 +41,11 @@ export default function ProfilePage() {
     if (!selected) return;
 
     setFile(selected);
-    setPreview(URL.createObjectURL(selected));
+    const objectUrl = URL.createObjectURL(selected);
+    setPreview(objectUrl);
   };
 
-  // 🔥 HANDLE SAVE (UPDATED)
+  // 🔥 HANDLE SAVE
   const handleSave = async () => {
     try {
       let imageUrl = user.profile_picture_url;
@@ -48,8 +56,10 @@ export default function ProfilePage() {
         imageUrl = res.url;
       }
 
-      // 2. 🔥 UPDATE NAME IN BACKEND
-      await updateUser(user.id, { name });
+      console.log(name)
+
+      // 2. Update profile (name only)
+      await updateProfileApi({ name });
 
       // 3. Update local context
       updateProfile({
