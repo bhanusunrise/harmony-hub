@@ -22,6 +22,7 @@ import ResetPasswordPage from "./pages/ResetPasswordPage";
 import ProfilePage from "./pages/ProfilePage";
 import WarehousesPage from "./pages/WarehousesPage";
 import NotFound from "./pages/NotFound";
+import SuppliersPage from "./pages/SuppliersPage";
 
 const queryClient = new QueryClient();
 
@@ -79,6 +80,8 @@ function ProtectedRoutes() {
         <Route path="/returns" element={<Returns />} />
 
         <Route path="/reports" element={<Reports />} />
+
+        <Route path="/suppliers" element={<SuppliersPage />} />
 
         {/* 🔥 ADMIN ONLY */}
         <Route

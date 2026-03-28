@@ -14,6 +14,7 @@ import {
   Warehouse,
   UserCircle,
   LogOut,
+  Handshake,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -36,6 +37,7 @@ const mainNav = [
   { title: "Inventory", url: "/inventory", icon: Package },
   { title: "Stocks", url: "/stocks", icon: Layers },
   { title: "Warehouses", url: "/warehouses", icon: Warehouse },
+  {title: "suppliers", url: "/suppliers", icon: Handshake},
 ];
 
 const catalogNav = [
