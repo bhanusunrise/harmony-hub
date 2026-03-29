@@ -1,0 +1,112 @@
+import { useMemo } from "react";
+import { PageHeader } from "@/components/PageHeader";
+import { DataTable, Column } from "@/components/DataTable";
+import { Progress } from "@/components/ui/progress";
+
+import { useStockBatches } from "@/hooks/stock_batches/useStockBatches";
+import { useItems } from "@/hooks/items/useItems";
+import { useLocations } from "@/hooks/locations/useLocations";
+
+import { StockBatchFormDialog } from "@/components/StockBatchFormDialog";
+
+import type { StockBatch } from "@/api/stock_batches/_types";
+
+export default function StockBatchesPage() {
+  // 🔹 FETCH ALL BATCHES (no filter)
+  const { data, refetch } = useStockBatches();
+
+  // 🔹 FETCH RELATED DATA
+  const { data: items } = useItems({ limit: 100, offset: 0 });
+  const { data: locations } = useLocations();
+
+  // 🔹 MAP IDs → NAMES
+  const itemMap = useMemo(
+    () => Object.fromEntries(items.map((i) => [i.id, i.name])),
+    [items]
+  );
+
+  const locationMap = useMemo(
+    () => Object.fromEntries(locations.map((l) => [l.id, l.name])),
+    [locations]
+  );
+
+  // 🔹 TABLE COLUMNS
+  const columns: Column<StockBatch>[] = [
+    {
+      key: "id",
+      header: "Batch ID",
+      render: (b) => (
+        <span className="font-mono text-xs text-muted-foreground">
+          {b.id}
+        </span>
+      ),
+    },
+    {
+      key: "item_id",
+      header: "Item",
+      render: (b) => (
+        <span className="font-medium">
+          {itemMap[b.item_id] || `#${b.item_id}`}
+        </span>
+      ),
+    },
+    {
+      key: "location_id",
+      header: "Location",
+      render: (b) => (
+        <span>{locationMap[b.location_id] || `#${b.location_id}`}</span>
+      ),
+    },
+    {
+      key: "quantity_remaining",
+      header: "Quantity",
+      render: (b) => (
+        <span className="tabular-nums font-semibold">
+          {b.quantity_remaining}
+        </span>
+      ),
+    },
+    {
+      key: "purchase_price",
+      header: "Purchase Price",
+      render: (b) => (
+        <span className="tabular-nums text-muted-foreground">
+          Rs. {b.purchase_price}
+        </span>
+      ),
+    },
+    {
+      key: "selling_price",
+      header: "Selling Price",
+      render: (b) => (
+        <span className="tabular-nums font-medium">
+          Rs. {b.selling_price}
+        </span>
+      ),
+    },
+    {
+      key: "level",
+      header: "Stock Level",
+      render: (b) => {
+        const level = Math.min((b.quantity_remaining / 100) * 100, 100);
+        return (
+          <div className="w-24">
+            <Progress value={level} className="h-2" />
+          </div>
+        );
+      },
+    },
+  ];
+
+  return (
+    <div className="space-y-6 max-w-7xl">
+      <PageHeader
+        title="Stock Batches"
+        description="Manage FIFO-based inventory batches"
+        actions={<StockBatchFormDialog onSuccess={refetch} />}
+      />
+
+      <DataTable data={data} columns={columns} />
+    </div>
+  );
+}
