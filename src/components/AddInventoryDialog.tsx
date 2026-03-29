@@ -1,116 +1,161 @@
 import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 
-interface AddInventoryDialogProps {
-  onAdd: (item: {
-    name: string;
-    sku: string;
-    category: string;
-    quantity: number;
-    minStock: number;
-    location: string;
-    unitPrice: number;
-  }) => void;
+import { useAddInventory } from "@/hooks/inventory/useAddInventory";
+import { useItems } from "@/hooks/items/useItems";
+import { useLocations } from "@/hooks/locations/useLocations";
+
+interface Props {
+  onSuccess?: () => void;
 }
 
-export function AddInventoryDialog({ onAdd }: AddInventoryDialogProps) {
+export function AddInventoryDialog({ onSuccess }: Props) {
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState("");
-  const [sku, setSku] = useState("");
-  const [category, setCategory] = useState("");
-  const [quantity, setQuantity] = useState("");
-  const [minStock, setMinStock] = useState("");
-  const [location, setLocation] = useState("");
-  const [unitPrice, setUnitPrice] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [itemId, setItemId] = useState("");
+  const [locationId, setLocationId] = useState("");
+  const [quantity, setQuantity] = useState("");
+
+  const { addInventory, loading } = useAddInventory();
+
+  // 🔥 REAL DATA HOOKS
+  const { data: items, loading: itemsLoading } = useItems({
+    limit: 100,
+  });
+
+  const { data: locations, loading: locationsLoading } =
+    useLocations({
+      limit: 100,
+    });
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !sku || !category || !quantity || !location || !unitPrice) {
-      toast.error("Please fill in all required fields");
+
+    if (!itemId || !locationId || !quantity) {
+      toast.error("All fields are required");
       return;
     }
-    onAdd({
-      name, sku, category,
-      quantity: parseInt(quantity),
-      minStock: parseInt(minStock) || 0,
-      location,
-      unitPrice: parseFloat(unitPrice),
+
+    const res = await addInventory({
+      item_id: Number(itemId),
+      location_id: Number(locationId),
+      quantity: Number(quantity),
     });
-    toast.success("Item added to inventory");
+
+    if (!res) return;
+
+    toast.success("Inventory updated");
+
     setOpen(false);
-    setName(""); setSku(""); setCategory(""); setQuantity(""); setMinStock(""); setLocation(""); setUnitPrice("");
+    setItemId("");
+    setLocationId("");
+    setQuantity("");
+
+    onSuccess?.();
   };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm"><Plus className="h-4 w-4 mr-1.5" />Add Item</Button>
+        <Button size="sm">
+          <Plus className="h-4 w-4 mr-1.5" />
+          Add Stock
+        </Button>
       </DialogTrigger>
+
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Add Inventory Item</DialogTitle>
+          <DialogTitle>Add Inventory</DialogTitle>
         </DialogHeader>
+
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
+          {/* 🔹 ITEM SELECT */}
           <div className="space-y-2">
-            <Label htmlFor="name">Item Name</Label>
-            <Input id="name" placeholder="e.g. Cordless Drill 18V" value={name} onChange={(e) => setName(e.target.value)} />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="sku">SKU</Label>
-              <Input id="sku" placeholder="e.g. BOS-CD18V" value={sku} onChange={(e) => setSku(e.target.value)} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="category">Category</Label>
-              <Select value={category} onValueChange={setCategory}>
-                <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Power Tools">Power Tools</SelectItem>
-                  <SelectItem value="Safety Gear">Safety Gear</SelectItem>
-                  <SelectItem value="Fasteners">Fasteners</SelectItem>
-                  <SelectItem value="Electrical">Electrical</SelectItem>
-                  <SelectItem value="Plumbing">Plumbing</SelectItem>
-                  <SelectItem value="Welding">Welding</SelectItem>
-                  <SelectItem value="Accessories">Accessories</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <div className="grid grid-cols-3 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="quantity">Quantity</Label>
-              <Input id="quantity" type="number" min="0" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="minStock">Min Stock</Label>
-              <Input id="minStock" type="number" min="0" value={minStock} onChange={(e) => setMinStock(e.target.value)} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="unitPrice">Price ($)</Label>
-              <Input id="unitPrice" type="number" min="0" step="0.01" value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="location">Location</Label>
-            <Select value={location} onValueChange={setLocation}>
-              <SelectTrigger><SelectValue placeholder="Select warehouse" /></SelectTrigger>
+            <Label>Item</Label>
+            <Select value={itemId} onValueChange={setItemId}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select item" />
+              </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Warehouse A">Warehouse A</SelectItem>
-                <SelectItem value="Warehouse B">Warehouse B</SelectItem>
-                <SelectItem value="Warehouse C">Warehouse C</SelectItem>
-                <SelectItem value="Warehouse D">Warehouse D</SelectItem>
+                {itemsLoading ? (
+                  <SelectItem value="loading" disabled>
+                    Loading...
+                  </SelectItem>
+                ) : (
+                  items.map((item) => (
+                    <SelectItem key={item.id} value={String(item.id)}>
+                      {item.name}
+                    </SelectItem>
+                  ))
+                )}
               </SelectContent>
             </Select>
           </div>
+
+          {/* 🔹 LOCATION SELECT */}
+          <div className="space-y-2">
+            <Label>Location</Label>
+            <Select value={locationId} onValueChange={setLocationId}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select location" />
+              </SelectTrigger>
+              <SelectContent>
+                {locationsLoading ? (
+                  <SelectItem value="loading" disabled>
+                    Loading...
+                  </SelectItem>
+                ) : (
+                  locations.map((loc) => (
+                    <SelectItem key={loc.id} value={String(loc.id)}>
+                      {loc.name}
+                    </SelectItem>
+                  ))
+                )}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* 🔹 QUANTITY */}
+          <div className="space-y-2">
+            <Label>Quantity</Label>
+            <Input
+              type="number"
+              min="1"
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+            />
+          </div>
+
+          {/* 🔹 ACTIONS */}
           <div className="flex justify-end gap-2 pt-2">
-            <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button type="submit">Add Item</Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" disabled={loading}>
+              {loading ? "Saving..." : "Add"}
+            </Button>
           </div>
         </form>
       </DialogContent>

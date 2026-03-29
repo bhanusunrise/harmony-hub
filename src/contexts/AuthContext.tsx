@@ -50,12 +50,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // 🔄 REFRESH SESSION (AUTO LOGIN)
   const refreshSession = async () => {
     try {
-      const res = await apiClient<{ accessToken: string }>(
-        "/auth/refresh",
-        { method: "POST" }
-      );
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/auth/refresh`, {
+  method: "POST",
+  credentials: "include",
+});
 
-      const newToken = res.accessToken;
+if (!res.ok) throw new Error("Refresh failed");
+
+const data = await res.json();
+
+const newToken = data.accessToken;
 
       syncToken(newToken);
       setIsAuthenticated(true);
