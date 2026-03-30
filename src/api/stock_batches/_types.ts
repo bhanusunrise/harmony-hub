@@ -43,6 +43,6 @@ export interface SellStockResponse {
 
 // 🔹 FETCH PARAMS
 export interface FetchStockBatchesParams {
-  item_id: number;
-  location_id: number;
+  item_id?: number;
+  location_id?: number;
 }
