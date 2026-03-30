@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useStockBatches } from "@/hooks/stock_batches/useStockBatches";
+
+import { useGroupedStock } from "@/hooks/stock_batches/useGroupedStock";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,18 +31,20 @@ export default function BillItem({
   activeItems,
   addToCart,
 }: any) {
-  const [selectedBatch, setSelectedBatch] = useState("");
+  const [selectedPrice, setSelectedPrice] = useState("");
 
-  // ✅ fetch batches when item selected
-  const { data: batches } = useStockBatches(
+  // ✅ NEW: fetch grouped stock when item selected
+  const { data: groupedStock } = useGroupedStock(
     selectedItem
-      ? { item_id: Number(selectedItem) } // 🔥 location_id removed
-      : undefined
+      ? { item_id: Number(selectedItem) }
+      : ({} as any)
   );
 
-  // auto-select if only one batch
-  const effectiveBatch =
-    batches.length === 1 ? String(batches[0].id) : selectedBatch;
+  // auto-select if only one price group
+  const effectivePrice =
+    groupedStock.length === 1
+      ? String(groupedStock[0].selling_price)
+      : selectedPrice;
 
   return (
     <Card className="lg:col-span-1">
@@ -68,7 +71,7 @@ export default function BillItem({
             value={selectedItem}
             onValueChange={(val) => {
               setSelectedItem(val);
-              setSelectedBatch(""); // reset batch
+              setSelectedPrice(""); // reset price
             }}
           >
             <SelectTrigger>
@@ -85,20 +88,22 @@ export default function BillItem({
           </Select>
         </div>
 
-        {/* 🔥 Batch Selector */}
-        {selectedItem && batches.length > 1 && (
+        {/* 🔥 PRICE GROUP SELECTOR */}
+        {selectedItem && groupedStock.length > 0 && (
           <div className="space-y-2">
-            <Label>Select Stock Batch *</Label>
-            <Select value={selectedBatch} onValueChange={setSelectedBatch}>
+            <Label>Select Price *</Label>
+            <Select value={selectedPrice} onValueChange={setSelectedPrice}>
               <SelectTrigger>
-                <SelectValue placeholder="Select batch" />
+                <SelectValue placeholder="Select price" />
               </SelectTrigger>
 
               <SelectContent>
-                {batches.map((b: any) => (
-                  <SelectItem key={b.id} value={String(b.id)}>
-                    Batch #{b.id} — ${b.selling_price.toFixed(2)} — Qty:{" "}
-                    {b.quantity_remaining}
+                {groupedStock.map((g: any) => (
+                  <SelectItem
+                    key={g.selling_price}
+                    value={String(g.selling_price)}
+                  >
+                    ${g.selling_price.toFixed(2)} — Qty: {g.total_quantity}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -121,8 +126,13 @@ export default function BillItem({
         <Button
           className="w-full"
           onClick={() => {
-            if (!effectiveBatch) return;
-            addToCart(effectiveBatch); // 🔥 pass batch
+            if (!effectivePrice) return;
+
+            // 🔥 send selected price group instead of batch
+            addToCart({
+              selling_price: Number(effectivePrice),
+              groupedStock,
+            });
           }}
         >
           <Plus className="h-4 w-4 mr-1.5" /> Add to Cart

@@ -5,4 +5,9 @@ export type {
   SellStockRequest,
   SellStockResponse,
   FetchStockBatchesParams,
+  // ✅ NEW
+  ReduceStockRequest,
+  ReduceStockResponse,
+  GroupedStock,
+  FetchGroupedStockParams,
 } from "@/api/stock_batches/_types";

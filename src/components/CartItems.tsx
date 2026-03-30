@@ -18,9 +18,6 @@ export default function CartItems({
   removeFromCart,
   subtotal,
   discount,
-  discountAmount,
-  taxRate,
-  taxAmount,
   grandTotal,
   setPreviewOpen,
   handlePrint,
@@ -67,11 +64,12 @@ export default function CartItems({
 
               <TableBody>
                 {cart.map((c: any) => (
-                  <TableRow key={c.itemId}>
+                  <TableRow key={`${c.itemId}-${c.unitPrice}`}>
                     <TableCell>{c.name}</TableCell>
                     <TableCell>{c.unitName}</TableCell>
+
                     <TableCell className="text-right">
-                      ${c.unitPrice.toFixed(2)}
+                      Rs. {c.unitPrice.toFixed(2)}
                     </TableCell>
 
                     <TableCell>
@@ -79,13 +77,16 @@ export default function CartItems({
                         type="number"
                         value={c.quantity}
                         onChange={(e) =>
-                          updateQty(c.itemId, parseInt(e.target.value) || 1)
+                          updateQty(
+                            c.itemId,
+                            parseInt(e.target.value) || 1
+                          )
                         }
                       />
                     </TableCell>
 
                     <TableCell className="text-right">
-                      ${(c.unitPrice * c.quantity).toFixed(2)}
+                      Rs. {(c.unitPrice * c.quantity).toFixed(2)}
                     </TableCell>
 
                     <TableCell>
@@ -104,30 +105,25 @@ export default function CartItems({
             <Separator className="my-4" />
 
             <div className="flex justify-end">
-              <div className="w-64 space-y-2">
-                <div className="flex justify-between">
-                  <span>Subtotal</span>
-                  <span>${subtotal.toFixed(2)}</span>
-                </div>
+  <div className="w-64 space-y-2">
+    <div className="flex justify-between">
+      <span>Subtotal</span>
+      <span>Rs. {subtotal.toFixed(2)}</span>
+    </div>
 
-                <div className="flex justify-between">
-                  <span>Discount</span>
-                  <span>-${discountAmount.toFixed(2)}</span>
-                </div>
+    <div className="flex justify-between">
+      <span>Discount</span>
+      <span>- Rs. {discount.toFixed(2)}</span>
+    </div>
 
-                <div className="flex justify-between">
-                  <span>Tax ({taxRate}%)</span>
-                  <span>${taxAmount.toFixed(2)}</span>
-                </div>
+    <Separator />
 
-                <Separator />
-
-                <div className="flex justify-between font-bold">
-                  <span>Total</span>
-                  <span>${grandTotal.toFixed(2)}</span>
-                </div>
-              </div>
-            </div>
+    <div className="flex justify-between font-bold">
+      <span>Total</span>
+      <span>Rs. {grandTotal.toFixed(2)}</span>
+    </div>
+  </div>
+</div>
           </>
         )}
       </CardContent>
