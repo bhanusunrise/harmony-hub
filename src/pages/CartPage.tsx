@@ -1,17 +1,12 @@
+"use client";
+
 import { useState, useRef } from "react";
 import { PageHeader } from "@/components/PageHeader";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Printer } from "lucide-react";
 
 import BillItem from "@/components/BillItem";
 import CartItems from "@/components/CartItems";
 import BillPDF from "@/components/BillPDF";
+import BillPreview from "@/components/BillPreview";
 
 import { useItems } from "@/hooks/items/useItems";
 import type { CartItem } from "@/data/mock";
@@ -24,6 +19,7 @@ export default function CartPage() {
   const [customer, setCustomer] = useState("");
   const [discount, setDiscount] = useState("0");
   const [previewOpen, setPreviewOpen] = useState(false);
+
   const printRef = useRef<HTMLDivElement>(null);
 
   const { data: items } = useItems({
@@ -113,25 +109,6 @@ export default function CartPage() {
   const discountValue = parseFloat(discount || "0");
   const grandTotal = subtotal - discountValue;
 
-  const handlePrint = () => {
-    const printWindow = window.open("", "_blank");
-    if (!printWindow || !printRef.current) return;
-
-    printWindow.document.write(`
-      <html>
-        <head>
-          <title>Invoice</title>
-        </head>
-        <body>
-          ${printRef.current.innerHTML}
-        </body>
-      </html>
-    `);
-
-    printWindow.document.close();
-    printWindow.print();
-  };
-
   return (
     <div className="space-y-6 max-w-7xl">
       <PageHeader title="Cart / Billing" />
@@ -158,10 +135,10 @@ export default function CartPage() {
           discount={discountValue}
           grandTotal={grandTotal}
           setPreviewOpen={setPreviewOpen}
-          handlePrint={handlePrint}
         />
       </div>
 
+      {/* Hidden Printable Content */}
       <div className="hidden">
         <BillPDF
           cart={cart}
@@ -173,26 +150,20 @@ export default function CartPage() {
         />
       </div>
 
-      <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Bill Preview</DialogTitle>
-          </DialogHeader>
-
-          <BillPDF
-            cart={cart}
-            customer={customer}
-            subtotal={subtotal}
-            discount={discountValue}
-            grandTotal={grandTotal}
-          />
-
-          <Button onClick={handlePrint}>
-            <Printer className="h-4 w-4 mr-1.5" />
-            Print
-          </Button>
-        </DialogContent>
-      </Dialog>
+      {/* Reusable Preview Dialog */}
+      <BillPreview
+        open={previewOpen}
+        onOpenChange={setPreviewOpen}
+        printRef={printRef}
+      >
+        <BillPDF
+          cart={cart}
+          customer={customer}
+          subtotal={subtotal}
+          discount={discountValue}
+          grandTotal={grandTotal}
+        />
+      </BillPreview>
     </div>
   );
 }

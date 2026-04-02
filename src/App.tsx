@@ -6,7 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { AppLayout } from "@/components/AppLayout";
 import Dashboard from "./pages/Dashboard";
-import Billing from "./pages/Billing";
+import BillingPage from "./pages/BillingPage";
 import Returns from "./pages/Returns";
 import Reports from "./pages/Reports";
 import UsersPage from "./pages/UsersPage";
@@ -75,7 +75,7 @@ function ProtectedRoutes() {
 
         <Route path="/cart" element={<CartPage />} />
 
-        <Route path="/billing" element={<Billing />} />
+        <Route path="/billing" element={<BillingPage />} />
 
         <Route path="/returns" element={<Returns />} />
 

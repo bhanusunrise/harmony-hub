@@ -10,7 +10,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
-import { Trash2, Eye, Printer, ShoppingCart } from "lucide-react";
+import { Trash2, Eye, Printer, ShoppingCart, Save } from "lucide-react";
+
+import { useCreateSale } from "@/hooks/billing/useCreateSale";
+import { useReduceStock } from "@/hooks/stock_batches/useReduceStock";
+
+import { toast } from "sonner";
 
 export default function CartItems({
   cart,
@@ -22,10 +27,56 @@ export default function CartItems({
   setPreviewOpen,
   handlePrint,
 }: any) {
+  const { createSale, loading: saving } = useCreateSale();
+  const { reduceStock } = useReduceStock();
+
+  // 🔥 SAVE BILL HANDLER
+  const handleSaveBill = async () => {
+  if (!cart.length) return;
+
+  try {
+    const saleItems: any[] = [];
+
+    // 🔥 1. Reduce stock + collect batches
+    for (const item of cart) {
+      const res = await reduceStock({
+        item_id: Number(item.itemId),
+        location_id: 1,
+        quantity: item.quantity,
+      });
+
+      if (!res) throw new Error("Stock reduction failed");
+
+      // 🔥 collect used batches
+      res.used_batches.forEach((b) => {
+        saleItems.push({
+          stock_batch_id: b.batch_id,
+          quantity: b.quantity,
+        });
+      });
+    }
+
+    // 🔥 2. Create sale with REAL batch IDs
+    await createSale({
+      customer_name: undefined,
+      discount: discount,
+      items: saleItems,
+    });
+
+    toast.success("Bill saved successfully");
+
+  } catch (err) {
+    console.error(err);
+    toast.error("Failed to save bill");
+  }
+};
+
   return (
     <Card className="lg:col-span-2">
       <CardHeader className="pb-3 flex flex-row justify-between">
-        <CardTitle className="text-base">Cart Items ({cart.length})</CardTitle>
+        <CardTitle className="text-base">
+          Cart Items ({cart.length})
+        </CardTitle>
 
         <div className="flex gap-2">
           <Button
@@ -36,8 +87,19 @@ export default function CartItems({
           >
             <Eye className="h-4 w-4 mr-1.5" /> Preview
           </Button>
+
           <Button size="sm" disabled={!cart.length} onClick={handlePrint}>
             <Printer className="h-4 w-4 mr-1.5" /> Print
+          </Button>
+
+          {/* 🔥 NEW SAVE BUTTON */}
+          <Button
+            size="sm"
+            disabled={!cart.length || saving}
+            onClick={handleSaveBill}
+          >
+            <Save className="h-4 w-4 mr-1.5" />
+            {saving ? "Saving..." : "Save Bill"}
           </Button>
         </div>
       </CardHeader>
@@ -105,25 +167,25 @@ export default function CartItems({
             <Separator className="my-4" />
 
             <div className="flex justify-end">
-  <div className="w-64 space-y-2">
-    <div className="flex justify-between">
-      <span>Subtotal</span>
-      <span>Rs. {subtotal.toFixed(2)}</span>
-    </div>
+              <div className="w-64 space-y-2">
+                <div className="flex justify-between">
+                  <span>Subtotal</span>
+                  <span>Rs. {subtotal.toFixed(2)}</span>
+                </div>
 
-    <div className="flex justify-between">
-      <span>Discount</span>
-      <span>- Rs. {discount.toFixed(2)}</span>
-    </div>
+                <div className="flex justify-between">
+                  <span>Discount</span>
+                  <span>- Rs. {discount.toFixed(2)}</span>
+                </div>
 
-    <Separator />
+                <Separator />
 
-    <div className="flex justify-between font-bold">
-      <span>Total</span>
-      <span>Rs. {grandTotal.toFixed(2)}</span>
-    </div>
-  </div>
-</div>
+                <div className="flex justify-between font-bold">
+                  <span>Total</span>
+                  <span>Rs. {grandTotal.toFixed(2)}</span>
+                </div>
+              </div>
+            </div>
           </>
         )}
       </CardContent>
