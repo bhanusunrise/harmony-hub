@@ -37,7 +37,8 @@ const mainNav = [
   { title: "Inventory", url: "/inventory", icon: Package },
   { title: "Stocks", url: "/stocks", icon: Layers },
   { title: "Warehouses", url: "/warehouses", icon: Warehouse },
-  {title: "suppliers", url: "/suppliers", icon: Handshake},
+  { title: "suppliers", url: "/suppliers", icon: Handshake},
+  { title: "Order Returns", url: "/order-returns", icon: RotateCcw},
 ];
 
 const catalogNav = [

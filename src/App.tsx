@@ -7,7 +7,6 @@ import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { AppLayout } from "@/components/AppLayout";
 import Dashboard from "./pages/Dashboard";
 import BillingPage from "./pages/BillingPage";
-import Returns from "./pages/Returns";
 import Reports from "./pages/Reports";
 import UsersPage from "./pages/UsersPage";
 import UnitsPage from "./pages/UnitsPage";
@@ -23,6 +22,7 @@ import SuppliersPage from "./pages/SuppliersPage";
 import SupplierOrdersPage from "./pages/SupplierOrdersPage";
 import InventoryPage from "./pages/InventoryPage";
 import StocksBatchesPage from "./pages/StocksBatchesPage";
+import ReturnsPage from "./pages/ReturnsPage";
 
 const queryClient = new QueryClient();
 
@@ -77,7 +77,7 @@ function ProtectedRoutes() {
 
         <Route path="/billing" element={<BillingPage />} />
 
-        <Route path="/returns" element={<Returns />} />
+        <Route path="/returns" element={<ReturnsPage />} />
 
         <Route path="/reports" element={<Reports />} />
 
