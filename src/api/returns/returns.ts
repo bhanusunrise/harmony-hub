@@ -4,11 +4,11 @@ import {
   CreateReturnResponse,
   FetchReturnsResponse,
   FetchReturnItemsResponse,
+  ApproveReturnResponse,
+  DeleteReturnResponse,
 } from "./_types";
 
-/**
- * 🔹 CREATE RETURN (any authenticated user)
- */
+// 🔹 CREATE RETURN
 export async function createReturnApi(
   data: CreateReturnRequest
 ): Promise<CreateReturnResponse> {
@@ -18,20 +18,37 @@ export async function createReturnApi(
   });
 }
 
-/**
- * 🔹 FETCH ALL RETURNS (ADMIN ONLY)
- */
+// 🔹 FETCH ALL RETURNS (ADMIN ONLY)
 export async function getReturnsApi(): Promise<FetchReturnsResponse> {
   return apiClient<FetchReturnsResponse>("/returns");
 }
 
-/**
- * 🔹 FETCH RETURN ITEMS (ADMIN ONLY)
- */
+// 🔹 FETCH RETURN ITEMS
 export async function getReturnItemsApi(
   returnId: number
 ): Promise<FetchReturnItemsResponse> {
   return apiClient<FetchReturnItemsResponse>(
     `/returns/${returnId}/items`
   );
+}
+
+// 🔥 APPROVE RETURN (ADMIN ONLY)
+export async function approveReturnApi(
+  id: number
+): Promise<ApproveReturnResponse> {
+  return apiClient<ApproveReturnResponse>(
+    `/returns/${id}/approve`,
+    {
+      method: "PATCH",
+    }
+  );
+}
+
+// 🔥 DELETE RETURN (ADMIN ONLY)
+export async function deleteReturnApi(
+  id: number
+): Promise<DeleteReturnResponse> {
+  return apiClient<DeleteReturnResponse>(`/returns/${id}`, {
+    method: "DELETE",
+  });
 }

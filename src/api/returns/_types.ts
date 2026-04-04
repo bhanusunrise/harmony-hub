@@ -27,10 +27,9 @@ export interface Return {
   customer_name?: string;
   user_id?: number;
   total_amount?: number;
-  status?: string;
+  status?: "pending" | "approved"; // 🔥 strict type
   reason?: string;
 
-  // 🔥 NEW relation
   users?: {
     name: string;
   };
@@ -51,7 +50,7 @@ export interface CreateReturnRequest {
   reference_type?: string;
   reference_id?: number;
   customer_name?: string;
-  user_id?: number; // ⚠️ backend overrides this
+  user_id?: number;
   reason?: string;
   items: CreateReturnItemRequest[];
 }
@@ -61,6 +60,17 @@ export interface CreateReturnResponse {
   success: boolean;
   return_id: number;
   total_amount: number;
+  status: "pending" | "approved"; // 🔥 added
+}
+
+// 🔥 APPROVE RESPONSE
+export interface ApproveReturnResponse {
+  message: string;
+}
+
+// 🔥 DELETE RESPONSE
+export interface DeleteReturnResponse {
+  message: string;
 }
 
 // 🔹 FETCH RETURNS RESPONSE

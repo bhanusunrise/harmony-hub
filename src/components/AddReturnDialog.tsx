@@ -106,24 +106,34 @@ export function AddReturnDialog({ onAdd }: Props) {
   };
 
   // 🔹 submit
-  const handleSubmit = () => {
-    if (!sale || items.length === 0) return;
+ // ONLY UPDATED PART
 
-    onAdd({
-      reference_type: "sale",
-      reference_id: sale.id,
-      customer_name: sale.customer_name,
-      reason, // ✅ added here
-      items,
-    });
+// 🔹 submit
+const handleSubmit = () => {
+  if (!sale || items.length === 0) {
+    alert("Please select items");
+    return;
+  }
 
-    // reset
-    setOpen(false);
-    setQuery("");
-    setSelectedSaleId(null);
-    setItems([]);
-    setReason("");
-  };
+  if (!reason.trim()) {
+    alert("Please enter a reason");
+    return;
+  }
+
+  onAdd({
+    reference_type: "sale",
+    reference_id: sale.id,
+    customer_name: sale.customer_name,
+    reason,
+    items,
+  });
+
+  setOpen(false);
+  setQuery("");
+  setSelectedSaleId(null);
+  setItems([]);
+  setReason("");
+};
 
   return (
     <>

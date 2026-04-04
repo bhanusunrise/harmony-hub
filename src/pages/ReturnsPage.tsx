@@ -1,82 +1,116 @@
 "use client";
 
-import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";
 import { StatusBadge } from "@/components/StatusBadge";
 import { AddReturnDialog } from "@/components/AddReturnDialog";
+import { EditDeleteActions } from "@/components/EditDeleteActions";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 import { useReturns } from "@/hooks/returns/useReturns";
 import { useCreateReturn } from "@/hooks/returns/useCreateReturn";
+import { useApproveReturn } from "@/hooks/returns/useApproveReturn";
+import { useDeleteReturn } from "@/hooks/returns/useDeleteReturn";
+import { CashierReturnView } from "@/components/CashierReturnView";
 
 import type { Return } from "@/api/returns/_types";
 
+// 🔥 TEMP: replace with your auth state
+const currentUser = {
+  role: "admin", // change to "cashier" to test
+};
+
 export default function ReturnsPage() {
-  // 🔹 HOOKS
+  const isAdmin = currentUser.role === "admin";
+
   const { data, refetch } = useReturns();
   const { createReturn } = useCreateReturn();
+  const { approveReturn } = useApproveReturn();
+  const { deleteReturn } = useDeleteReturn();
 
   // 🔹 CREATE
   const handleAdd = async (payload: any) => {
     try {
-      await createReturn(payload);
-      toast.success("Return created");
+      const res = await createReturn(payload);
+      toast.success(`Return ${res.status}`);
       refetch();
     } catch {
       toast.error("Failed to create return");
     }
   };
 
-  // 🔹 TABLE COLUMNS
+  // 🔹 APPROVE
+  const handleApprove = async (id: number) => {
+    try {
+      await approveReturn(id);
+      toast.success("Return approved");
+      refetch();
+    } catch {
+      toast.error("Failed to approve");
+    }
+  };
+
+  // 🔹 DELETE
+  const handleDelete = async (id: number) => {
+    try {
+      await deleteReturn(id);
+      toast.success("Return deleted");
+      refetch();
+    } catch {
+      toast.error("Failed to delete");
+    }
+  };
+
+  // 🔹 ADMIN TABLE
   const columns: Column<Return>[] = [
     {
       key: "id",
       header: "ID",
       render: (r) => (
-        <span className="font-mono text-xs text-muted-foreground">
-          {r.id}
-        </span>
+        <span className="font-mono text-xs">{r.id}</span>
       ),
-    },
-    {
-      key: "reference_id",
-      header: "Order Ref",
-      render: (r) => r.reference_id || "-",
     },
     {
       key: "customer_name",
       header: "Customer",
-      render: (r) => r.customer_name || "-",
     },
     {
       key: "reason",
       header: "Reason",
-      render: (r) => r.reason || "-",
     },
     {
       key: "total_amount",
       header: "Amount",
-      className: "text-right",
-      render: (r) => (
-        <span className="tabular-nums">
-          Rs. {r.total_amount?.toFixed(2) || "0.00"}
-        </span>
-      ),
-    },
-    {
-      key: "created_at",
-      header: "Date",
-      render: (r) =>
-        r.created_at
-          ? new Date(r.created_at).toLocaleDateString()
-          : "-",
+      render: (r) => `Rs. ${r.total_amount || 0}`,
     },
     {
       key: "status",
       header: "Status",
       render: (r) => (
         <StatusBadge status={r.status || "pending"} />
+      ),
+    },
+    {
+      key: "actions",
+      header: "",
+      render: (r) => (
+        <div className="flex gap-2">
+          {r.status === "pending" && (
+            <Button
+              size="sm"
+              onClick={() => handleApprove(r.id)}
+            >
+              Approve
+            </Button>
+          )}
+
+          <EditDeleteActions
+            itemLabel="return"
+            onEdit={() => {}}
+            onDelete={() => handleDelete(r.id)}
+          />
+        </div>
       ),
     },
   ];
@@ -89,10 +123,12 @@ export default function ReturnsPage() {
         actions={<AddReturnDialog onAdd={handleAdd} />}
       />
 
-      <DataTable
-        data={data}
-        columns={columns}
-      />
+      {/* 🔥 ADMIN VIEW */}
+      {isAdmin ? (
+        <DataTable data={data} columns={columns} />
+      ) : (
+        <CashierReturnView onAdd={handleAdd} />
+      )}
     </div>
   );
 }
