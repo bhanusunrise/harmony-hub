@@ -30,6 +30,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { title } from "process";
 
 const mainNav = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
@@ -39,6 +40,7 @@ const mainNav = [
   { title: "Warehouses", url: "/warehouses", icon: Warehouse },
   { title: "Suppliers", url: "/suppliers", icon: Handshake},
   { title: "Supplier Returns", url: "/supplier_returns", icon: RotateCcw},
+  { title: "Accounts", url: "/accounts", icon: UserCircle},
 ];
 
 const catalogNav = [
