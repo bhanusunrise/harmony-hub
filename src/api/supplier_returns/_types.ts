@@ -1,0 +1,90 @@
+// 🔹 SUPPLIER RETURN ITEM
+export interface SupplierReturnItem {
+  id: number;
+  supplier_return_id: number;
+
+  item_id: number;
+  supplier_order_item_id: number;
+
+  stock_batch_id?: number;
+
+  quantity: number;
+  unit_price: number;
+
+  reason?: string;
+
+  // relations
+  items?: {
+    name: string;
+  };
+  stock_batches?: {
+    selling_price: number;
+  };
+}
+
+// 🔹 SUPPLIER RETURN MODEL
+export interface SupplierReturn {
+  id: number;
+  created_at: string;
+
+  supplier_order_id: number;
+  supplier_id?: number;
+
+  user_id?: number;
+  total_amount?: number;
+
+  status?: "pending" | "approved";
+  reason?: string;
+
+  users?: {
+    name: string;
+  };
+}
+
+// 🔹 CREATE SUPPLIER RETURN ITEM
+export interface CreateSupplierReturnItemRequest {
+  item_id: number;
+  supplier_order_item_id: number;
+
+  stock_batch_id?: number;
+
+  quantity: number;
+  unit_price: number;
+
+  reason?: string;
+}
+
+// 🔹 CREATE SUPPLIER RETURN
+export interface CreateSupplierReturnRequest {
+  supplier_order_id: number;
+  supplier_id?: number;
+
+  user_id?: number;
+  reason?: string;
+
+  items: CreateSupplierReturnItemRequest[];
+}
+
+// 🔹 CREATE RESPONSE
+export interface CreateSupplierReturnResponse {
+  success: boolean;
+  supplier_return_id: number;
+  total_amount: number;
+  status: "pending" | "approved";
+}
+
+// 🔥 APPROVE RESPONSE
+export interface ApproveSupplierReturnResponse {
+  message: string;
+}
+
+// 🔥 DELETE RESPONSE
+export interface DeleteSupplierReturnResponse {
+  message: string;
+}
+
+// 🔹 FETCH RETURNS RESPONSE
+export type FetchSupplierReturnsResponse = SupplierReturn[];
+
+// 🔹 FETCH RETURN ITEMS RESPONSE
+export type FetchSupplierReturnItemsResponse = SupplierReturnItem[];

@@ -23,6 +23,7 @@ import SupplierOrdersPage from "./pages/SupplierOrdersPage";
 import InventoryPage from "./pages/InventoryPage";
 import StocksBatchesPage from "./pages/StocksBatchesPage";
 import ReturnsPage from "./pages/ReturnsPage";
+import SupplierReturnsPage from "./pages/SupplierReturnsPage";
 
 const queryClient = new QueryClient();
 
@@ -82,6 +83,8 @@ function ProtectedRoutes() {
         <Route path="/reports" element={<Reports />} />
 
         <Route path="/suppliers" element={<SuppliersPage />} />
+
+        <Route path="/supplier_returns" element={<SupplierReturnsPage />} />
 
         {/* 🔥 ADMIN ONLY */}
         <Route
