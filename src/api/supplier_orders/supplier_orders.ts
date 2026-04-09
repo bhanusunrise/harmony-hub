@@ -8,6 +8,8 @@ import {
   CreateSupplierOrderResponse,
   UpdateSupplierOrderResponse,
   DeleteSupplierOrderResponse,
+  PaySupplierOrderRequest,
+  PaySupplierOrderResponse,
 } from "./_types";
 
 // 🔹 CREATE SUPPLIER ORDER
@@ -67,6 +69,20 @@ export async function deleteSupplierOrderApi(
     `/supplier-orders/${id}`,
     {
       method: "DELETE",
+    }
+  );
+}
+
+// 🔥 NEW: PAY SUPPLIER ORDER
+export async function paySupplierOrderApi(
+  id: number,
+  payload: PaySupplierOrderRequest
+): Promise<PaySupplierOrderResponse> {
+  return apiClient<PaySupplierOrderResponse>(
+    `/supplier-orders/${id}/pay`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
     }
   );
 }

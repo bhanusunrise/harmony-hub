@@ -26,12 +26,16 @@ export interface SupplierOrderItem {
   items: Item;
 }
 
-// 🔹 SUPPLIER ORDER
+// 🔹 SUPPLIER ORDER (UPDATED)
 export interface SupplierOrder {
   id: number;
   created_at: string;
   ordered_data: string;
   expected_date: string;
+
+  total_amount: number; // ✅ NEW
+  status: "pending" | "paid"; // ✅ NEW
+
   suppliers: Supplier;
   supplier_order_items: SupplierOrderItem[];
 }
@@ -41,6 +45,9 @@ export interface CreateSupplierOrderRequest {
   supplier_id: number;
   ordered_data: string;
   expected_date: string;
+
+  location_id: number; // ✅ REQUIRED (for stock)
+
   items: {
     item_id: number;
     unit_price: number;
@@ -48,11 +55,12 @@ export interface CreateSupplierOrderRequest {
   }[];
 }
 
-// 🔹 UPDATE REQUEST (same structure as create)
+// 🔹 UPDATE REQUEST
 export interface UpdateSupplierOrderRequest {
   supplier_id: number;
   ordered_data: string;
   expected_date: string;
+
   items: {
     item_id: number;
     unit_price: number;
@@ -87,4 +95,16 @@ export interface UpdateSupplierOrderResponse {
 // 🔹 DELETE RESPONSE
 export interface DeleteSupplierOrderResponse {
   message: string;
+}
+
+// 🔹 PAY REQUEST (NEW)
+export interface PaySupplierOrderRequest {
+  account_id: number;
+  amount: number;
+}
+
+// 🔹 PAY RESPONSE (NEW)
+export interface PaySupplierOrderResponse {
+  message: string;
+  remaining?: number;
 }

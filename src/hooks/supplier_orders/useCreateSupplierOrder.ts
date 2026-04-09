@@ -9,6 +9,12 @@ export function useCreateSupplierOrder() {
   const createSupplierOrder = async (data: CreateSupplierOrderRequest) => {
     try {
       setLoading(true);
+
+      // ⚠️ ensure location_id exists
+      if (!data.location_id) {
+        throw new Error("location_id is required");
+      }
+
       const res = await createSupplierOrderApi(data);
       return res;
     } catch (err: any) {

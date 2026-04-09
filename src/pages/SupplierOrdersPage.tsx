@@ -1,8 +1,12 @@
+"use client";
+
 import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";
 import { SupplierOrderFormDialog } from "@/components/SupplierOrderFormDialog";
+import { SupplierOrderPaymentDialog } from "@/components/SupplierOrderPaymentDialog";
 import { EditDeleteActions } from "@/components/EditDeleteActions";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 import { useSupplierOrders } from "@/hooks/supplier_orders/useSupplierOrders";
@@ -16,6 +20,9 @@ export default function SupplierOrdersPage() {
   const [editItem, setEditItem] = useState<SupplierOrder | null>(null);
   const [editOpen, setEditOpen] = useState(false);
 
+  const [paymentOrder, setPaymentOrder] = useState<SupplierOrder | null>(null);
+  const [paymentOpen, setPaymentOpen] = useState(false);
+
   const { data, refetch } = useSupplierOrders({
     limit: 50,
     offset: 0,
@@ -26,6 +33,7 @@ export default function SupplierOrdersPage() {
   const { updateSupplierOrder } = useUpdateSupplierOrder();
   const { deleteSupplierOrder } = useDeleteSupplierOrder();
 
+  // 🔹 CREATE
   const handleAdd = async (payload: any) => {
     try {
       await createSupplierOrder(payload);
@@ -36,6 +44,7 @@ export default function SupplierOrdersPage() {
     }
   };
 
+  // 🔹 UPDATE
   const handleUpdate = async (payload: any) => {
     if (!editItem) return;
 
@@ -50,6 +59,7 @@ export default function SupplierOrdersPage() {
     }
   };
 
+  // 🔹 DELETE
   const handleDelete = async (id: number) => {
     try {
       await deleteSupplierOrder(id);
@@ -60,55 +70,57 @@ export default function SupplierOrdersPage() {
     }
   };
 
+  // 🔥 OPEN PAYMENT DIALOG
+  const openPayment = (order: SupplierOrder) => {
+  setPaymentOrder(order);
+  setPaymentOpen(true);
+};
+
   const columns: Column<SupplierOrder>[] = [
     {
       key: "id",
       header: "ID",
-      render: (o) => (
-        <span className="font-mono text-xs text-muted-foreground">
-          #{o.id}
-        </span>
-      ),
+      render: (o) => <span className="font-mono text-xs">#{o.id}</span>,
     },
     {
       key: "supplier",
       header: "Supplier",
+      render: (o) => <span>{o.suppliers?.name}</span>,
+    },
+    {
+      key: "total",
+      header: "Total",
+      render: (o) => <span>{o.total_amount ?? 0}</span>,
+    },
+    {
+      key: "status",
+      header: "Status",
       render: (o) => (
-        <span className="font-medium">
-          {o.suppliers?.name || "—"}
-        </span>
-      ),
-    },
-    {
-      key: "ordered_data",
-      header: "Ordered Date",
-    },
-    {
-      key: "expected_date",
-      header: "Expected Date",
-    },
-    {
-      key: "items",
-      header: "Items",
-      render: (o) => (
-        <span className="text-sm text-muted-foreground">
-          {o.supplier_order_items?.length || 0} items
+        <span className={o.status === "paid" ? "text-green-600" : "text-yellow-600"}>
+          {o.status}
         </span>
       ),
     },
     {
       key: "actions",
       header: "",
-      className: "w-24",
       render: (o) => (
-        <EditDeleteActions
-          itemLabel="order"
-          onEdit={() => {
-            setEditItem(o);
-            setEditOpen(true);
-          }}
-          onDelete={() => handleDelete(o.id)}
-        />
+        <div className="flex gap-2">
+          {o.status !== "paid" && (
+            <Button size="sm" onClick={() => openPayment(o)}>
+              Pay
+            </Button>
+          )}
+
+          <EditDeleteActions
+            itemLabel="order"
+            onEdit={() => {
+              setEditItem(o);
+              setEditOpen(true);
+            }}
+            onDelete={() => handleDelete(o.id)}
+          />
+        </div>
       ),
     },
   ];
@@ -123,12 +135,21 @@ export default function SupplierOrdersPage() {
 
       <DataTable data={data} columns={columns} />
 
+      {/* 🔹 Edit Dialog */}
       <SupplierOrderFormDialog
         onSubmit={handleUpdate}
         editData={editItem}
         open={editOpen}
         onOpenChange={setEditOpen}
         triggerButton={false}
+      />
+
+      {/* 🔥 Payment Dialog */}
+      <SupplierOrderPaymentDialog
+        order={paymentOrder}
+        open={paymentOpen}
+        onOpenChange={setPaymentOpen}
+        onSuccess={refetch}
       />
     </div>
   );

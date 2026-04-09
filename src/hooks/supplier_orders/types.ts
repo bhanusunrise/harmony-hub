@@ -6,4 +6,6 @@ export type {
   FetchSupplierOrdersResponse,
   DeleteSupplierOrderResponse,
   UpdateSupplierOrderRequest,
+  PaySupplierOrderRequest,        // ✅ NEW
+  PaySupplierOrderResponse,       // ✅ NEW
 } from "@/api/supplier_orders/_types";

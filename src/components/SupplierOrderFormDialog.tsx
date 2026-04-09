@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useEffect } from "react";
 import {
   Dialog,
@@ -14,6 +16,7 @@ import { toast } from "sonner";
 
 import { useSuppliers } from "@/hooks/suppliers/useSuppliers";
 import { useItems } from "@/hooks/items/useItems";
+import { useLocations } from "@/hooks/locations/useLocations";
 
 import type { SupplierOrder } from "@/api/supplier_orders/_types";
 
@@ -36,11 +39,14 @@ export function SupplierOrderFormDialog({
   const open = controlledOpen ?? internalOpen;
   const setOpen = onOpenChange ?? setInternalOpen;
 
-  // 🔹 FETCH DATA
+  // 🔹 DATA
   const { data: suppliers } = useSuppliers({ limit: 100 });
   const { data: itemsData } = useItems({ limit: 100 });
+  const { data: locations } = useLocations({ limit: 100 });
 
+  // 🔹 STATE
   const [supplierId, setSupplierId] = useState("");
+  const [locationId, setLocationId] = useState("");
   const [orderedDate, setOrderedDate] = useState("");
   const [expectedDate, setExpectedDate] = useState("");
   const [items, setItems] = useState<any[]>([]);
@@ -52,6 +58,9 @@ export function SupplierOrderFormDialog({
       setOrderedDate(editData.ordered_data);
       setExpectedDate(editData.expected_date);
 
+      // ⚠️ location not available in edit response → keep empty
+      setLocationId("");
+
       setItems(
         editData.supplier_order_items.map((i) => ({
           item_id: i.items.id,
@@ -61,30 +70,35 @@ export function SupplierOrderFormDialog({
       );
     } else {
       setSupplierId("");
+      setLocationId("");
       setOrderedDate("");
       setExpectedDate("");
       setItems([]);
     }
   }, [editData, open]);
 
+  // 🔹 ADD ITEM
   const addItem = () => {
     setItems([...items, { item_id: "", unit_price: "", quantity: "" }]);
   };
 
+  // 🔹 REMOVE ITEM
   const removeItem = (index: number) => {
     setItems(items.filter((_, i) => i !== index));
   };
 
+  // 🔹 UPDATE ITEM
   const updateItem = (index: number, field: string, value: any) => {
     const updated = [...items];
     updated[index][field] = value;
     setItems(updated);
   };
 
+  // 🔹 SUBMIT
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!supplierId || !orderedDate || items.length === 0) {
+    if (!supplierId || !orderedDate || !locationId || items.length === 0) {
       toast.error("Fill all required fields");
       return;
     }
@@ -93,6 +107,7 @@ export function SupplierOrderFormDialog({
       supplier_id: Number(supplierId),
       ordered_data: orderedDate,
       expected_date: expectedDate,
+      location_id: Number(locationId), // ✅ IMPORTANT
       items: items.map((i) => ({
         item_id: Number(i.item_id),
         unit_price: Number(i.unit_price),
@@ -112,7 +127,7 @@ export function SupplierOrderFormDialog({
       </DialogHeader>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Supplier */}
+        {/* 🔹 Supplier */}
         <div className="space-y-2">
           <Label>Supplier *</Label>
           <select
@@ -129,7 +144,24 @@ export function SupplierOrderFormDialog({
           </select>
         </div>
 
-        {/* Dates */}
+        {/* 🔹 Location */}
+        <div className="space-y-2">
+          <Label>Location *</Label>
+          <select
+            className="w-full border rounded px-3 py-2"
+            value={locationId}
+            onChange={(e) => setLocationId(e.target.value)}
+          >
+            <option value="">Select location</option>
+            {locations.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* 🔹 Dates */}
         <div className="grid grid-cols-2 gap-4">
           <div>
             <Label>Ordered Date *</Label>
@@ -150,7 +182,7 @@ export function SupplierOrderFormDialog({
           </div>
         </div>
 
-        {/* Items */}
+        {/* 🔹 Items */}
         <div className="space-y-2">
           <div className="flex justify-between">
             <Label>Items *</Label>
@@ -162,6 +194,7 @@ export function SupplierOrderFormDialog({
 
           {items.map((item, index) => (
             <div key={index} className="grid grid-cols-4 gap-2">
+              {/* Item */}
               <select
                 className="border rounded px-2"
                 value={item.item_id}
@@ -177,22 +210,27 @@ export function SupplierOrderFormDialog({
                 ))}
               </select>
 
+              {/* Price */}
               <Input
                 placeholder="Price"
+                type="number"
                 value={item.unit_price}
                 onChange={(e) =>
                   updateItem(index, "unit_price", e.target.value)
                 }
               />
 
+              {/* Quantity */}
               <Input
                 placeholder="Qty"
+                type="number"
                 value={item.quantity}
                 onChange={(e) =>
                   updateItem(index, "quantity", e.target.value)
                 }
               />
 
+              {/* Remove */}
               <Button
                 type="button"
                 variant="destructive"
@@ -204,11 +242,12 @@ export function SupplierOrderFormDialog({
           ))}
         </div>
 
-        {/* Actions */}
+        {/* 🔹 Actions */}
         <div className="flex justify-end gap-2">
-          <Button variant="outline" onClick={() => setOpen(false)}>
+          <Button type="button" variant="outline" onClick={() => setOpen(false)}>
             Cancel
           </Button>
+
           <Button type="submit">
             {editData ? "Update" : "Create"}
           </Button>
