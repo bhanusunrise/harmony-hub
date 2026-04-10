@@ -15,6 +15,7 @@ import { useUpdateSupplierOrder } from "@/hooks/supplier_orders/useUpdateSupplie
 import { useDeleteSupplierOrder } from "@/hooks/supplier_orders/useDeleteSupplierOrder";
 
 import type { SupplierOrder } from "@/api/supplier_orders/_types";
+import { Coins } from "lucide-react";
 
 export default function SupplierOrdersPage() {
   const [editItem, setEditItem] = useState<SupplierOrder | null>(null);
@@ -107,8 +108,8 @@ export default function SupplierOrdersPage() {
       render: (o) => (
         <div className="flex gap-2">
           {o.status !== "paid" && (
-            <Button size="sm" onClick={() => openPayment(o)}>
-              Pay
+            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openPayment(o)}>
+              <Coins className="ml-1 h-4 w-4 text-green-800"/>
             </Button>
           )}
 

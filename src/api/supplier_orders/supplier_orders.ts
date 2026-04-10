@@ -10,6 +10,7 @@ import {
   DeleteSupplierOrderResponse,
   PaySupplierOrderRequest,
   PaySupplierOrderResponse,
+  SupplierOrderPayment,
 } from "./_types";
 
 // 🔹 CREATE SUPPLIER ORDER
@@ -84,5 +85,13 @@ export async function paySupplierOrderApi(
       method: "POST",
       body: JSON.stringify(payload),
     }
+  );
+}
+
+export async function getSupplierOrderPaymentsApi(
+  id: number
+): Promise<SupplierOrderPayment[]> {
+  return apiClient<SupplierOrderPayment[]>(
+    `/supplier-orders/${id}/payments`
   );
 }

@@ -8,4 +8,5 @@ export type {
   UpdateSupplierOrderRequest,
   PaySupplierOrderRequest,        // ✅ NEW
   PaySupplierOrderResponse,       // ✅ NEW
+  SupplierOrderPayment,          // ✅ NEW
 } from "@/api/supplier_orders/_types";

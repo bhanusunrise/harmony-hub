@@ -108,3 +108,14 @@ export interface PaySupplierOrderResponse {
   message: string;
   remaining?: number;
 }
+
+export interface SupplierOrderPayment {
+  id: number;
+  amount: number;
+  created_at: string;
+  accounts: {
+    id: number;
+    name: string;
+    type: string;
+  };
+}
