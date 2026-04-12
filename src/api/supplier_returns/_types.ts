@@ -13,7 +13,6 @@ export interface SupplierReturnItem {
 
   reason?: string;
 
-  // relations
   items?: {
     name: string;
   };
@@ -22,7 +21,7 @@ export interface SupplierReturnItem {
   };
 }
 
-// 🔹 SUPPLIER RETURN MODEL
+// 🔹 SUPPLIER RETURN
 export interface SupplierReturn {
   id: number;
   created_at: string;
@@ -30,7 +29,6 @@ export interface SupplierReturn {
   supplier_order_id: number;
   supplier_id?: number;
 
-  user_id?: number;
   total_amount?: number;
 
   status?: "pending" | "approved";
@@ -41,25 +39,21 @@ export interface SupplierReturn {
   };
 }
 
-// 🔹 CREATE SUPPLIER RETURN ITEM
+// 🔹 CREATE ITEM
 export interface CreateSupplierReturnItemRequest {
   item_id: number;
   supplier_order_item_id: number;
-
   stock_batch_id?: number;
-
   quantity: number;
   unit_price: number;
-
   reason?: string;
 }
 
-// 🔹 CREATE SUPPLIER RETURN
+// 🔹 CREATE REQUEST
 export interface CreateSupplierReturnRequest {
   supplier_order_id: number;
   supplier_id?: number;
 
-  user_id?: number;
   reason?: string;
 
   items: CreateSupplierReturnItemRequest[];
@@ -73,18 +67,42 @@ export interface CreateSupplierReturnResponse {
   status: "pending" | "approved";
 }
 
-// 🔥 APPROVE RESPONSE
+// 🔹 APPROVE RESPONSE
 export interface ApproveSupplierReturnResponse {
   message: string;
 }
 
-// 🔥 DELETE RESPONSE
+// 🔹 DELETE RESPONSE
 export interface DeleteSupplierReturnResponse {
   message: string;
 }
 
-// 🔹 FETCH RETURNS RESPONSE
+// 🔹 FETCH
 export type FetchSupplierReturnsResponse = SupplierReturn[];
 
-// 🔹 FETCH RETURN ITEMS RESPONSE
+// 🔹 ITEMS
 export type FetchSupplierReturnItemsResponse = SupplierReturnItem[];
+
+// 🔹 TRANSACTION
+export interface SupplierReturnTransaction {
+  id: number;
+  amount: number;
+  created_at: string;
+
+  accounts: {
+    id: number;
+    name: string;
+    type: string;
+  } | null;
+}
+
+// 🔥 NEW: REFUND REQUEST
+export interface RefundSupplierReturnRequest {
+  account_id: number;
+  amount: number;
+}
+
+// 🔥 NEW: REFUND RESPONSE
+export interface RefundSupplierReturnResponse {
+  message: string;
+}

@@ -8,5 +8,6 @@ export type {
   FetchSupplierReturnItemsResponse,
   ApproveSupplierReturnResponse,
   DeleteSupplierReturnResponse,
+  SupplierReturnTransaction,
   
 } from "@/api/supplier_returns/_types";

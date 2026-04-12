@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";
 import { StatusBadge } from "@/components/StatusBadge";
 import { AddSupplierReturnDialog } from "@/components/AddSupplierReturnDialog";
+import { SupplierReturnRefundDialog } from "@/components/SupplierReturnRefundDialog";
 import { EditDeleteActions } from "@/components/EditDeleteActions";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -15,10 +17,7 @@ import { useDeleteSupplierReturn } from "@/hooks/supplier_returns/useDeleteSuppl
 
 import type { SupplierReturn } from "@/api/supplier_returns/_types";
 
-// 🔥 TEMP AUTH
-const currentUser = {
-  role: "admin",
-};
+const currentUser = { role: "admin" };
 
 export default function SupplierReturnsPage() {
   const isAdmin = currentUser.role === "admin";
@@ -28,7 +27,14 @@ export default function SupplierReturnsPage() {
   const { approveSupplierReturn } = useApproveSupplierReturn();
   const { deleteSupplierReturn } = useDeleteSupplierReturn();
 
-  // 🔹 CREATE
+  const [refundItem, setRefundItem] = useState<SupplierReturn | null>(null);
+  const [refundOpen, setRefundOpen] = useState(false);
+
+  const openRefund = (r: SupplierReturn) => {
+    setRefundItem(r);
+    setRefundOpen(true);
+  };
+
   const handleAdd = async (payload: any) => {
     try {
       const res = await createSupplierReturn(payload);
@@ -39,7 +45,6 @@ export default function SupplierReturnsPage() {
     }
   };
 
-  // 🔹 APPROVE
   const handleApprove = async (id: number) => {
     try {
       await approveSupplierReturn(id);
@@ -50,7 +55,6 @@ export default function SupplierReturnsPage() {
     }
   };
 
-  // 🔹 DELETE
   const handleDelete = async (id: number) => {
     try {
       await deleteSupplierReturn(id);
@@ -65,18 +69,10 @@ export default function SupplierReturnsPage() {
     {
       key: "id",
       header: "ID",
-      render: (r) => (
-        <span className="font-mono text-xs">{r.id}</span>
-      ),
+      render: (r) => <span className="font-mono text-xs">{r.id}</span>,
     },
-    {
-      key: "supplier_order_id",
-      header: "Order ID",
-    },
-    {
-      key: "reason",
-      header: "Reason",
-    },
+    { key: "supplier_order_id", header: "Order ID" },
+    { key: "reason", header: "Reason" },
     {
       key: "total_amount",
       header: "Amount",
@@ -85,9 +81,7 @@ export default function SupplierReturnsPage() {
     {
       key: "status",
       header: "Status",
-      render: (r) => (
-        <StatusBadge status={r.status || "pending"} />
-      ),
+      render: (r) => <StatusBadge status={r.status || "pending"} />,
     },
     {
       key: "actions",
@@ -95,11 +89,14 @@ export default function SupplierReturnsPage() {
       render: (r) => (
         <div className="flex gap-2">
           {r.status === "pending" && (
-            <Button
-              size="sm"
-              onClick={() => handleApprove(r.id)}
-            >
+            <Button size="sm" onClick={() => handleApprove(r.id)}>
               Approve
+            </Button>
+          )}
+
+          {r.status === "approved" && (
+            <Button size="sm" onClick={() => openRefund(r)}>
+              Refund
             </Button>
           )}
 
@@ -121,9 +118,15 @@ export default function SupplierReturnsPage() {
         actions={<AddSupplierReturnDialog onAdd={handleAdd} />}
       />
 
-      {isAdmin && (
-        <DataTable data={data} columns={columns} />
-      )}
+      {isAdmin && <DataTable data={data} columns={columns} />}
+
+      {/* 🔥 Refund Dialog */}
+      <SupplierReturnRefundDialog
+        returnItem={refundItem}
+        open={refundOpen}
+        onOpenChange={setRefundOpen}
+        onSuccess={refetch}
+      />
     </div>
   );
 }

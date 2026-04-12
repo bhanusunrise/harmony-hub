@@ -6,9 +6,12 @@ import {
   FetchSupplierReturnItemsResponse,
   ApproveSupplierReturnResponse,
   DeleteSupplierReturnResponse,
+  SupplierReturnTransaction,
+  RefundSupplierReturnRequest,
+  RefundSupplierReturnResponse,
 } from "./_types";
 
-// 🔹 CREATE SUPPLIER RETURN
+// 🔹 CREATE
 export async function createSupplierReturnApi(
   data: CreateSupplierReturnRequest
 ): Promise<CreateSupplierReturnResponse> {
@@ -18,12 +21,12 @@ export async function createSupplierReturnApi(
   });
 }
 
-// 🔹 FETCH ALL (ADMIN ONLY)
+// 🔹 FETCH ALL
 export async function getSupplierReturnsApi(): Promise<FetchSupplierReturnsResponse> {
   return apiClient<FetchSupplierReturnsResponse>("/supplier-returns");
 }
 
-// 🔹 FETCH ITEMS
+// 🔹 ITEMS
 export async function getSupplierReturnItemsApi(
   id: number
 ): Promise<FetchSupplierReturnItemsResponse> {
@@ -32,7 +35,7 @@ export async function getSupplierReturnItemsApi(
   );
 }
 
-// 🔥 APPROVE
+// 🔹 APPROVE
 export async function approveSupplierReturnApi(
   id: number
 ): Promise<ApproveSupplierReturnResponse> {
@@ -44,7 +47,7 @@ export async function approveSupplierReturnApi(
   );
 }
 
-// 🔥 DELETE
+// 🔹 DELETE
 export async function deleteSupplierReturnApi(
   id: number
 ): Promise<DeleteSupplierReturnResponse> {
@@ -52,6 +55,29 @@ export async function deleteSupplierReturnApi(
     `/supplier-returns/${id}`,
     {
       method: "DELETE",
+    }
+  );
+}
+
+// 🔹 TRANSACTIONS
+export async function getSupplierReturnTransactionsApi(
+  id: number
+): Promise<SupplierReturnTransaction[]> {
+  return apiClient<SupplierReturnTransaction[]>(
+    `/supplier-returns/${id}/transactions`
+  );
+}
+
+// 🔥 NEW: REFUND (IMPORTANT FIX)
+export async function refundSupplierReturnApi(
+  id: number,
+  payload: RefundSupplierReturnRequest
+): Promise<RefundSupplierReturnResponse> {
+  return apiClient<RefundSupplierReturnResponse>(
+    `/supplier-returns/${id}/refund`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
     }
   );
 }

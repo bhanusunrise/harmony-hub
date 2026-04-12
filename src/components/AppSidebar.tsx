@@ -31,6 +31,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { title } from "process";
+import { useEffect } from "react";
 
 const mainNav = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
@@ -81,6 +82,11 @@ export function AppSidebar() {
     { label: "Billing", items: billingNav },
     { label: "System", items: systemNav },
   ];
+
+  useEffect (() => {
+    // 🔥 redirect to login if not authenticated
+    console.log("User in sidebar:", user);
+  })
 
   return (
     <Sidebar collapsible="icon" className="border-r-0">

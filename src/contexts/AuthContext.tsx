@@ -49,30 +49,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // 🔄 REFRESH SESSION (AUTO LOGIN)
   const refreshSession = async () => {
-    try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/auth/refresh`, {
-  method: "POST",
-  credentials: "include",
-});
+  try {
+    const res = await fetch(`${import.meta.env.VITE_API_URL}/auth/refresh`, {
+      method: "POST",
+      credentials: "include",
+    });
 
-if (!res.ok) throw new Error("Refresh failed");
+    if (!res.ok) throw new Error("Refresh failed");
 
-const data = await res.json();
+    const data = await res.json();
+    const newToken = data.accessToken;
 
-const newToken = data.accessToken;
+    // 🔐 store token
+    syncToken(newToken);
 
-      syncToken(newToken);
-      setIsAuthenticated(true);
+    // 🔥 fetch user profile
+    const userRes = await apiClient("/users/me");
 
-      // (optional) fetch user profile here later
-    } catch (err) {
-      syncToken(null);
-      setIsAuthenticated(false);
-      setUser(null);
-    } finally {
-      setLoading(false);
-    }
-  };
+    const mappedUser: UserProfile = {
+      id: String(userRes.id),
+      name: userRes.name,
+      email: userRes.email,
+      avatar: "",
+      role: userRes.role,
+      department: "",
+      phone: "",
+      joinDate: new Date().toISOString().split("T")[0],
+    };
+
+    setUser(mappedUser);
+    setIsAuthenticated(true);
+
+  } catch (err) {
+    syncToken(null);
+    setIsAuthenticated(false);
+    setUser(null);
+  } finally {
+    setLoading(false);
+  }
+};
 
   // 🔥 RUN ON APP START
   useEffect(() => {

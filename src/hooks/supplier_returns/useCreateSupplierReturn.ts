@@ -7,13 +7,18 @@ import {
 
 export function useCreateSupplierReturn() {
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const createSupplierReturn = async (
     payload: CreateSupplierReturnRequest
-  ): Promise<CreateSupplierReturnResponse> => {
+  ): Promise<CreateSupplierReturnResponse | null> => {
     try {
       setLoading(true);
-      return await createSupplierReturnApi(payload);
+      const res = await createSupplierReturnApi(payload);
+      return res;
+    } catch (err: any) {
+      setError(err.message || "Failed to create supplier return");
+      return null;
     } finally {
       setLoading(false);
     }
@@ -22,5 +27,6 @@ export function useCreateSupplierReturn() {
   return {
     createSupplierReturn,
     loading,
+    error,
   };
 }
