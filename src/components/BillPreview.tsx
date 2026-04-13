@@ -13,11 +13,8 @@ import { Printer } from "lucide-react";
 interface BillPreviewProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-
   title?: string;
-
-  children: ReactNode; // Bill content (BillPDF)
-
+  children: ReactNode;
   printRef?: React.RefObject<HTMLDivElement>;
 }
 
@@ -51,15 +48,13 @@ export default function BillPreview({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
 
-        {/* Preview Content */}
         {children}
 
-        {/* Actions */}
         <Button onClick={handlePrint}>
           <Printer className="h-4 w-4 mr-1.5" />
           Print

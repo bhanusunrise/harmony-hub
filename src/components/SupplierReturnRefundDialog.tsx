@@ -14,7 +14,7 @@ import { toast } from "sonner";
 
 import { useAccounts } from "@/hooks/accounts/useAccounts";
 import { useSupplierReturnTransactions } from "@/hooks/supplier_returns/useSupplierReturnTransactions";
-import { getSupplierReturnTransactionsApi } from "@/api/supplier_returns/supplier_returns";
+import { useRefundSupplierReturn } from "@/hooks/supplier_returns/refundSupplierReturn";
 
 import type { SupplierReturn } from "@/api/supplier_returns/_types";
 
@@ -36,12 +36,13 @@ export function SupplierReturnRefundDialog({
   const [accountId, setAccountId] = useState<number | "">("");
   const [amount, setAmount] = useState<number | "">("");
   const [remaining, setRemaining] = useState(0);
-  const [loading, setLoading] = useState(false);
 
   const {
     data: transactions = [],
     refetch,
   } = useSupplierReturnTransactions(returnItem?.id);
+
+  const { refundSupplierReturn, loading } = useRefundSupplierReturn();
 
   // 🔥 calculate remaining
   useEffect(() => {
@@ -71,32 +72,22 @@ export function SupplierReturnRefundDialog({
       return;
     }
 
-    try {
-      setLoading(true);
+    const res = await refundSupplierReturn(returnItem!.id, {
+      account_id: Number(accountId),
+      amount: Number(amount),
+    });
 
-      // 🔥 DIRECT API CALL (same as pattern)
-      await fetch(`/supplier-returns/${returnItem!.id}/refund`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          account_id: Number(accountId),
-          amount: Number(amount),
-        }),
-      });
-
-      toast.success("Refund recorded");
-
-      await refetch();
-      onSuccess?.();
-
-      setAmount("");
-    } catch (err: any) {
+    if (!res) {
       toast.error("Refund failed");
-    } finally {
-      setLoading(false);
+      return;
     }
+
+    toast.success("Refund recorded");
+
+    await refetch();
+    onSuccess?.();
+
+    setAmount("");
   };
 
   if (!returnItem) return null;

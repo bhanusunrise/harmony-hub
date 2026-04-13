@@ -2,15 +2,17 @@ import { apiClient } from "../client";
 import {
   Sale,
   CreateSaleRequest,
+  CreateSaleResponse,
   FetchSalesResponse,
   DeleteSaleResponse,
+  SaleTransaction,
 } from "./_types";
 
-// 🔹 CREATE SALE
+// 🔥 CREATE SALE (FULL PAYMENT)
 export async function createSaleApi(
   data: CreateSaleRequest
-): Promise<{ sale: Sale; items: any[] }> {
-  return apiClient<{ sale: Sale; items: any[] }>("/billing/create", {
+): Promise<CreateSaleResponse> {
+  return apiClient<CreateSaleResponse>("/billing/create", {
     method: "POST",
     body: JSON.stringify(data),
   });
@@ -27,8 +29,17 @@ export async function getSaleByIdApi(id: number): Promise<Sale> {
   return apiClient<Sale>(`/billing/${id}`);
 }
 
+// 🔥 GET SALE TRANSACTIONS (NEW)
+export async function getSaleTransactionsApi(
+  id: number
+): Promise<SaleTransaction[]> {
+  return apiClient<SaleTransaction[]>(`/billing/${id}/transactions`);
+}
+
 // 🔹 DELETE SALE
-export async function deleteSaleApi(id: number): Promise<DeleteSaleResponse> {
+export async function deleteSaleApi(
+  id: number
+): Promise<DeleteSaleResponse> {
   return apiClient<DeleteSaleResponse>(`/billing/${id}`, {
     method: "DELETE",
   });

@@ -27,20 +27,12 @@ export default function BillingPage() {
     setPreviewOpen(true);
   };
 
-  const handleDelete = (id: number) => {
-    toast({
-      title: "Delete Sale",
-      description: `Sale #${id} deleted (implement API)`,
-    });
-  };
-
-  // 🔹 Convert Sale → Cart format (for BillPDF reuse)
+  // 🔹 Convert Sale → Cart format
   const mapSaleToCart = (sale: Sale) => {
     return (
       sale.sale_items?.map((item) => ({
         itemId: String(item.stock_batch_id),
-        name:
-          item.stock_batches?.items?.name || "Unknown Item",
+        name: item.stock_batches?.items?.name || "Unknown Item",
         unitPrice: item.stock_batches?.selling_price || 0,
         quantity: item.quantity,
         sku: "-",
@@ -90,10 +82,11 @@ export default function BillingPage() {
       header: "",
       render: (s) => (
         <div className="flex gap-2">
-          {/* 🔹 NEW Preview Button */}
           <Button
             onClick={() => handlePreview(s)}
-            variant="ghost" size="icon" className="h-8 w-8"
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8"
           >
             <Eye className="h-3.5 w-3.5 text-muted-foreground" />
           </Button>
@@ -125,6 +118,7 @@ export default function BillingPage() {
             subtotal={selectedSale.total_amount}
             discount={selectedSale.discount}
             grandTotal={selectedSale.final_amount}
+            date={selectedSale.created_at} // 🔥 FIXED
             printRef={printRef}
           />
         </div>
@@ -143,6 +137,7 @@ export default function BillingPage() {
             subtotal={selectedSale.total_amount}
             discount={selectedSale.discount}
             grandTotal={selectedSale.final_amount}
+            date={selectedSale.created_at} // 🔥 FIXED
           />
         )}
       </BillPreview>
