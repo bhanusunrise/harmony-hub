@@ -6,6 +6,7 @@ import {
   FetchReturnItemsResponse,
   ApproveReturnResponse,
   DeleteReturnResponse,
+  FetchReturnTransactionsResponse,
 } from "./_types";
 
 // 🔹 CREATE RETURN
@@ -29,6 +30,15 @@ export async function getReturnItemsApi(
 ): Promise<FetchReturnItemsResponse> {
   return apiClient<FetchReturnItemsResponse>(
     `/returns/${returnId}/items`
+  );
+}
+
+// 🔥 FETCH RETURN TRANSACTIONS (NEW)
+export async function getReturnTransactionsApi(
+  returnId: number
+): Promise<FetchReturnTransactionsResponse> {
+  return apiClient<FetchReturnTransactionsResponse>(
+    `/returns/${returnId}/transactions`
   );
 }
 

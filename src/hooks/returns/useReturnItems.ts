@@ -9,7 +9,7 @@ export function useReturnItems(returnId?: number) {
 
   const fetchReturnItems = async () => {
     if (!returnId) {
-      setData([]); // 🔥 reset when no id
+      setData([]);
       return;
     }
 

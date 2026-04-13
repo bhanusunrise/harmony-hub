@@ -12,13 +12,14 @@ import { useReturns } from "@/hooks/returns/useReturns";
 import { useCreateReturn } from "@/hooks/returns/useCreateReturn";
 import { useApproveReturn } from "@/hooks/returns/useApproveReturn";
 import { useDeleteReturn } from "@/hooks/returns/useDeleteReturn";
+import { useReturnTransactions } from "@/hooks/returns/useReturnTransactions";
+
 import { CashierReturnView } from "@/components/CashierReturnView";
 
 import type { Return } from "@/api/returns/_types";
 
-// 🔥 TEMP: replace with your auth state
 const currentUser = {
-  role: "admin", // change to "cashier" to test
+  role: "admin",
 };
 
 export default function ReturnsPage() {
@@ -44,7 +45,7 @@ export default function ReturnsPage() {
   const handleApprove = async (id: number) => {
     try {
       await approveReturn(id);
-      toast.success("Return approved");
+      toast.success("Return approved & refunded");
       refetch();
     } catch {
       toast.error("Failed to approve");
@@ -91,6 +92,35 @@ export default function ReturnsPage() {
         <StatusBadge status={r.status || "pending"} />
       ),
     },
+
+    // 🔥 TRANSACTION STATUS COLUMN
+    {
+      key: "refund",
+      header: "Refund",
+      render: (r) => {
+        const { data: tx } = useReturnTransactions(r.id);
+
+        if (!tx || tx.length === 0) {
+          return (
+            <span className="text-xs text-muted-foreground">
+              Not refunded
+            </span>
+          );
+        }
+
+        return (
+          <div className="text-xs">
+            <p className="text-green-600 font-medium">
+              Refunded
+            </p>
+            <p className="text-muted-foreground">
+              {tx[0]?.accounts?.name || "Account"}
+            </p>
+          </div>
+        );
+      },
+    },
+
     {
       key: "actions",
       header: "",
@@ -123,7 +153,6 @@ export default function ReturnsPage() {
         actions={<AddReturnDialog onAdd={handleAdd} />}
       />
 
-      {/* 🔥 ADMIN VIEW */}
       {isAdmin ? (
         <DataTable data={data} columns={columns} />
       ) : (

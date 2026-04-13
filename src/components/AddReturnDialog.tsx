@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 import { useSales } from "@/hooks/billing/useSales";
 import { useSale } from "@/hooks/billing/useSale";
+import { useAccounts } from "@/hooks/accounts/useAccounts"; // 🔥
 
 type ReturnItemInput = {
   item_id: number;
@@ -28,27 +29,19 @@ interface Props {
 
 export function AddReturnDialog({ onAdd }: Props) {
   const [open, setOpen] = useState(false);
-
-  // 🔹 search input
   const [query, setQuery] = useState("");
-
-  // 🔹 selected sale
   const [selectedSaleId, setSelectedSaleId] =
     useState<number | null>(null);
-
-  // 🔹 return reason
   const [reason, setReason] = useState("");
 
-  // 🔹 hooks
-  const { data: sales } = useSales();
-  const { data: sale, loading: saleLoading } = useSale(
-    selectedSaleId || undefined
-  );
+  const [accountId, setAccountId] = useState<number | null>(null); // 🔥
 
-  // 🔹 selected items
+  const { data: sales } = useSales();
+  const { data: sale } = useSale(selectedSaleId || undefined);
+  const { data: accounts } = useAccounts(); // 🔥
+
   const [items, setItems] = useState<ReturnItemInput[]>([]);
 
-  // 🔹 filter bills
   const filteredSales = useMemo(() => {
     if (!query) return [];
     return sales.filter((s) =>
@@ -56,13 +49,11 @@ export function AddReturnDialog({ onAdd }: Props) {
     );
   }, [query, sales]);
 
-  // 🔹 select bill
   const handleSelectSale = (id: number) => {
     setSelectedSaleId(id);
     setItems([]);
   };
 
-  // 🔹 quantity change
   const handleQtyChange = (saleItem: any, qty: number) => {
     if (qty <= 0) return;
 
@@ -98,42 +89,44 @@ export function AddReturnDialog({ onAdd }: Props) {
     });
   };
 
-  // 🔹 remove item
   const removeItem = (sale_item_id: number) => {
     setItems((prev) =>
       prev.filter((i) => i.sale_item_id !== sale_item_id)
     );
   };
 
-  // 🔹 submit
- // ONLY UPDATED PART
+  const handleSubmit = () => {
+    if (!sale || items.length === 0) {
+      alert("Please select items");
+      return;
+    }
 
-// 🔹 submit
-const handleSubmit = () => {
-  if (!sale || items.length === 0) {
-    alert("Please select items");
-    return;
-  }
+    if (!reason.trim()) {
+      alert("Please enter a reason");
+      return;
+    }
 
-  if (!reason.trim()) {
-    alert("Please enter a reason");
-    return;
-  }
+    if (!accountId) {
+      alert("Please select refund account");
+      return;
+    }
 
-  onAdd({
-    reference_type: "sale",
-    reference_id: sale.id,
-    customer_name: sale.customer_name,
-    reason,
-    items,
-  });
+    onAdd({
+      reference_type: "sale",
+      reference_id: sale.id,
+      customer_name: sale.customer_name,
+      reason,
+      account_id: accountId, // 🔥 IMPORTANT
+      items,
+    });
 
-  setOpen(false);
-  setQuery("");
-  setSelectedSaleId(null);
-  setItems([]);
-  setReason("");
-};
+    setOpen(false);
+    setQuery("");
+    setSelectedSaleId(null);
+    setItems([]);
+    setReason("");
+    setAccountId(null);
+  };
 
   return (
     <>
@@ -147,9 +140,8 @@ const handleSubmit = () => {
             <DialogTitle>Create Return</DialogTitle>
           </DialogHeader>
 
-          {/* 🔹 BILL SEARCH */}
           {!selectedSaleId && (
-            <div className="space-y-2">
+            <div>
               <Input
                 placeholder="Type Bill ID..."
                 value={query}
@@ -157,122 +149,61 @@ const handleSubmit = () => {
                   setQuery(e.target.value)
                 }
               />
-
-              <div className="border rounded max-h-40 overflow-y-auto">
-                {query && filteredSales.length === 0 && (
-                  <p className="p-2 text-sm text-muted-foreground">
-                    No bills found
-                  </p>
-                )}
-
-                {filteredSales.map((s) => (
-                  <div
-                    key={s.id}
-                    className="p-2 hover:bg-muted cursor-pointer border-b"
-                    onClick={() => handleSelectSale(s.id)}
-                  >
-                    Bill #{s.id} — Rs. {s.final_amount}
-                  </div>
-                ))}
-              </div>
+              {filteredSales.map((s) => (
+                <div
+                  key={s.id}
+                  onClick={() => handleSelectSale(s.id)}
+                >
+                  Bill #{s.id}
+                </div>
+              ))}
             </div>
           )}
 
-          {/* 🔹 SELECTED BILL */}
           {selectedSaleId && sale && (
             <div className="space-y-4">
-              {/* Bill Info */}
-              <div className="border p-2 rounded text-sm">
-                <p>
-                  <strong>Bill:</strong> #{sale.id}
-                </p>
-                <p>
-                  <strong>Customer:</strong>{" "}
-                  {sale.customer_name || "-"}
-                </p>
-                <p>
-                  <strong>Total:</strong> Rs.{" "}
-                  {sale.final_amount}
-                </p>
-              </div>
+              {/* 🔥 ACCOUNT SELECT */}
+              <select
+                className="border p-2 rounded w-full"
+                value={accountId || ""}
+                onChange={(e) =>
+                  setAccountId(Number(e.target.value))
+                }
+              >
+                <option value="">Select Account</option>
+                {accounts?.map((acc: any) => (
+                  <option key={acc.id} value={acc.id}>
+                    {acc.name}
+                  </option>
+                ))}
+              </select>
 
-              {/* 🔹 RETURN REASON */}
-              <div className="space-y-1">
-                <label className="text-sm font-medium">
-                  Reason for Return
-                </label>
-                <Textarea
-                  placeholder="Enter reason (e.g., damaged, wrong item...)"
-                  value={reason}
-                  onChange={(e) =>
-                    setReason(e.target.value)
-                  }
-                />
-              </div>
+              <Textarea
+                placeholder="Reason"
+                value={reason}
+                onChange={(e) =>
+                  setReason(e.target.value)
+                }
+              />
 
-              {/* 🔹 ITEMS */}
-              <div className="space-y-2">
-                <p className="text-sm font-medium">
-                  Items
-                </p>
+              {sale.sale_items?.map((si: any) => (
+                <div key={si.id}>
+                  {si.stock_batches?.items?.name}
+                  <Input
+                    type="number"
+                    onChange={(e) =>
+                      handleQtyChange(
+                        si,
+                        Number(e.target.value)
+                      )
+                    }
+                  />
+                </div>
+              ))}
 
-                {saleLoading && (
-                  <p className="text-xs">Loading...</p>
-                )}
-
-                {sale.sale_items?.map((si: any) => {
-                  const selected = items.find(
-                    (i) => i.sale_item_id === si.id
-                  );
-
-                  return (
-                    <div
-                      key={si.id}
-                      className="flex items-center gap-2 border p-2 rounded"
-                    >
-                      <span className="flex-1">
-                        {si.stock_batches?.items?.name}
-                        {" "}
-                        <span className="text-xs text-muted-foreground">
-                          (sold: {si.quantity})
-                        </span>
-                      </span>
-
-                      <Input
-                        type="number"
-                        placeholder="Qty"
-                        className="w-20"
-                        value={selected?.quantity || ""}
-                        onChange={(e) =>
-                          handleQtyChange(
-                            si,
-                            Number(e.target.value)
-                          )
-                        }
-                      />
-
-                      {selected && (
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          onClick={() =>
-                            removeItem(si.id)
-                          }
-                        >
-                          Remove
-                        </Button>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* 🔹 ACTION */}
-              <div className="flex justify-end">
-                <Button onClick={handleSubmit}>
-                  Submit Return
-                </Button>
-              </div>
+              <Button onClick={handleSubmit}>
+                Submit Return
+              </Button>
             </div>
           )}
         </DialogContent>

@@ -27,11 +27,25 @@ export interface Return {
   customer_name?: string;
   user_id?: number;
   total_amount?: number;
-  status?: "pending" | "approved"; // 🔥 strict type
+  status?: "pending" | "approved";
   reason?: string;
 
   users?: {
     name: string;
+  };
+}
+
+// 🔥 RETURN TRANSACTION
+export interface ReturnTransaction {
+  id: number;
+  amount: number;
+  created_at: string;
+  from_account_id?: number;
+
+  accounts?: {
+    id: number;
+    name: string;
+    type: string;
   };
 }
 
@@ -52,6 +66,9 @@ export interface CreateReturnRequest {
   customer_name?: string;
   user_id?: number;
   reason?: string;
+
+  account_id?: number; // 🔥 IMPORTANT (refund source)
+
   items: CreateReturnItemRequest[];
 }
 
@@ -60,7 +77,7 @@ export interface CreateReturnResponse {
   success: boolean;
   return_id: number;
   total_amount: number;
-  status: "pending" | "approved"; // 🔥 added
+  status: "pending" | "approved";
 }
 
 // 🔥 APPROVE RESPONSE
@@ -78,3 +95,6 @@ export type FetchReturnsResponse = Return[];
 
 // 🔹 FETCH RETURN ITEMS RESPONSE
 export type FetchReturnItemsResponse = ReturnItem[];
+
+// 🔥 FETCH RETURN TRANSACTIONS RESPONSE
+export type FetchReturnTransactionsResponse = ReturnTransaction[];

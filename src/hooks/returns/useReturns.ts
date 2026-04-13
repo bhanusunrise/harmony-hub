@@ -19,12 +19,10 @@ export function useReturns() {
     }
   };
 
-  // 🔥 LOCAL ADD (like create → UI update)
   const addReturnLocal = (newReturn: Return) => {
     setData((prev) => [newReturn, ...prev]);
   };
 
-  // 🔥 LOCAL DELETE (future-safe)
   const deleteReturnLocal = (id: number) => {
     setData((prev) => prev.filter((r) => r.id !== id));
   };
