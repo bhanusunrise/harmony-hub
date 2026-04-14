@@ -70,8 +70,8 @@ const handleVerifyOtp = async () => {
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary">
             <Wrench className="h-6 w-6 text-primary-foreground" />
           </div>
-          <h1 className="text-2xl font-bold text-foreground">HardwareOps</h1>
-          <p className="text-sm text-muted-foreground">Hardware Management System</p>
+          <h1 className="text-2xl font-bold text-foreground">Hardware Buddy</h1>
+          <p className="text-sm text-muted-foreground">Inventory Management System</p>
         </div>
 
         {!otpPending ? (

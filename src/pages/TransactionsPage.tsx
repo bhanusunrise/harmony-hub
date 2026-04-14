@@ -22,6 +22,26 @@ export default function TransactionsPage() {
 
   const { createTransaction } = useCreateTransaction();
 
+  // 🔹 TYPES HELPERS
+  const positiveTypes = ["cash_in", "sale", "supplier_return_refund"];
+
+  const isPositive = (type: string) => positiveTypes.includes(type);
+
+  const formatTypeLabel = (type: string) => {
+    switch (type) {
+      case "cash_in":
+        return "Cash In";
+      case "cash_out":
+        return "Cash Out";
+      case "sale":
+        return "Sale";
+      case "supplier_return_refund":
+        return "Supplier Refund";
+      default:
+        return type.replace(/_/g, " ")
+    }
+  };
+
   // 🔹 CREATE
   const handleAdd = async (
     payload: Omit<Transaction, "id" | "created_at" | "from_account" | "to_account">
@@ -52,12 +72,12 @@ export default function TransactionsPage() {
       render: (t) => (
         <span
           className={
-            t.type === "cash_in"
+            isPositive(t.type)
               ? "text-green-600 font-medium"
               : "text-red-600 font-medium"
           }
         >
-          {t.type === "cash_in" ? "Cash In" : "Cash Out"}
+          {formatTypeLabel(t.type)}
         </span>
       ),
     },
@@ -66,7 +86,7 @@ export default function TransactionsPage() {
       header: "Account",
       render: (t) => (
         <span>
-          {t.type === "cash_in"
+          {isPositive(t.type)
             ? t.to_account?.name
             : t.from_account?.name}
         </span>
@@ -78,12 +98,12 @@ export default function TransactionsPage() {
       render: (t) => (
         <span
           className={
-            t.type === "cash_in"
+            isPositive(t.type)
               ? "text-green-600 font-semibold"
               : "text-red-600 font-semibold"
           }
         >
-          {t.type === "cash_in" ? "+" : "-"} {t.amount}
+          {isPositive(t.type) ? "+" : "-"} {t.amount}
         </span>
       ),
     },
@@ -95,8 +115,7 @@ export default function TransactionsPage() {
     {
       key: "created_at",
       header: "Date",
-      render: (t) =>
-        new Date(t.created_at).toLocaleString(),
+      render: (t) => new Date(t.created_at).toLocaleString(),
     },
   ];
 
