@@ -48,22 +48,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   // 🔄 REFRESH SESSION (AUTO LOGIN)
-  const refreshSession = async () => {
+const refreshSession = async () => {
   try {
-    const res = await fetch(`${import.meta.env.VITE_API_URL}/auth/refresh`, {
+    const data = await apiClient<{ accessToken: string }>("/auth/refresh", {
       method: "POST",
-      credentials: "include",
     });
 
-    if (!res.ok) throw new Error("Refresh failed");
+    syncToken(data.accessToken);
 
-    const data = await res.json();
-    const newToken = data.accessToken;
-
-    // 🔐 store token
-    syncToken(newToken);
-
-    // 🔥 fetch user profile
     const userRes = await apiClient("/users/me");
 
     const mappedUser: UserProfile = {
@@ -79,7 +71,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     setUser(mappedUser);
     setIsAuthenticated(true);
-
   } catch (err) {
     syncToken(null);
     setIsAuthenticated(false);
