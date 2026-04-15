@@ -11,6 +11,7 @@ export interface Item {
   name: string;
   category: string;
   status: string;
+  barcode?: string; // ✅ NEW
   unit_id: number;
   created_at: string;
   units?: ItemUnit; // relation
@@ -21,6 +22,7 @@ export interface CreateItemRequest {
   name: string;
   category: string;
   status: string;
+  barcode?: string; // ✅ NEW
   unit_id: number;
 }
 
@@ -29,12 +31,14 @@ export interface UpdateItemRequest {
   name?: string;
   category?: string;
   status?: string;
+  barcode?: string; // ✅ NEW
   unit_id?: number;
 }
 
 // 🔹 FETCH PARAMS
 export interface FetchItemsParams {
   q?: string;
+  barcode?: string; // ✅ NEW (exact search)
   limit?: number;
   offset?: number;
   order_by?: "id" | "name" | "category" | "status" | "created_at";

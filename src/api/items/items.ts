@@ -25,6 +25,7 @@ export async function getItemsApi(
   const query = new URLSearchParams();
 
   if (params?.q) query.append("q", params.q);
+  if (params?.barcode) query.append("barcode", params.barcode); // ✅ NEW
   if (params?.limit) query.append("limit", String(params.limit));
   if (params?.offset) query.append("offset", String(params.offset));
   if (params?.order_by) query.append("order_by", params.order_by);
@@ -39,6 +40,13 @@ export async function getItemsApi(
 // 🔹 GET SINGLE ITEM
 export async function getItemByIdApi(id: number): Promise<Item> {
   return apiClient<Item>(`/items/${id}`);
+}
+
+// 🔥 GET ITEM BY BARCODE (NEW - scanner ready)
+export async function getItemByBarcodeApi(
+  barcode: string
+): Promise<Item> {
+  return apiClient<Item>(`/items/barcode/${barcode}`);
 }
 
 // 🔹 UPDATE ITEM

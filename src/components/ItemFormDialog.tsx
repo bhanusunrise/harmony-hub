@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useEffect } from "react";
 import {
   Dialog,
@@ -13,6 +15,7 @@ import { Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { useUnits } from "@/hooks/units/useUnits";
+import { useBarcodeScanner } from "@/hooks/barcodes/useBarcodeScanner"; // 🔥 NEW
 
 import type { Item } from "@/api/items/_types";
 
@@ -37,10 +40,22 @@ export function ItemFormDialog({
 
   const [name, setName] = useState("");
   const [category, setCategory] = useState("");
+  const [barcode, setBarcode] = useState(""); // 🔥 NEW
   const [unit_id, setUnitId] = useState<number | "">("");
 
-  // 🔹 Load units
   const { data: units } = useUnits({ limit: 100 });
+
+  // 🔥 BARCODE SCANNER HOOK
+  const { barcode: scannedBarcode, setBarcode: resetScanned } = useBarcodeScanner();
+
+  // 🔥 AUTO-FILL FROM SCANNER
+  useEffect(() => {
+    if (scannedBarcode && open) {
+      setBarcode(scannedBarcode);
+      resetScanned(null); // prevent re-trigger
+      toast.success("Barcode scanned");
+    }
+  }, [scannedBarcode, open]);
 
   // 🔹 Fill form when editing
   useEffect(() => {
@@ -48,10 +63,12 @@ export function ItemFormDialog({
       setName(editData.name);
       setCategory(editData.category);
       setUnitId(editData.unit_id);
+      setBarcode(editData.barcode || ""); // 🔥 NEW
     } else {
       setName("");
       setCategory("");
       setUnitId("");
+      setBarcode("");
     }
   }, [editData, open]);
 
@@ -66,8 +83,9 @@ export function ItemFormDialog({
     onSubmit({
       name,
       category,
+      barcode: barcode || undefined, // 🔥 NEW
       unit_id: Number(unit_id),
-      status: ""
+      status: "",
     });
 
     toast.success(editData ? "Item updated" : "Item created");
@@ -90,6 +108,16 @@ export function ItemFormDialog({
             placeholder="Item name"
             value={name}
             onChange={(e) => setName(e.target.value)}
+          />
+        </div>
+
+        {/* 🔥 BARCODE FIELD */}
+        <div className="space-y-2">
+          <Label>Barcode</Label>
+          <Input
+            placeholder="Scan or enter barcode"
+            value={barcode}
+            onChange={(e) => setBarcode(e.target.value)}
           />
         </div>
 

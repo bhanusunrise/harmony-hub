@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";
@@ -16,7 +18,6 @@ export default function ItemsPage() {
   const [editItem, setEditItem] = useState<Item | null>(null);
   const [editOpen, setEditOpen] = useState(false);
 
-  // 🔹 HOOKS
   const { data, refetch } = useItems({
     limit: 50,
     offset: 0,
@@ -79,8 +80,15 @@ export default function ItemsPage() {
     {
       key: "name",
       header: "Name",
+      render: (i) => <span className="font-medium">{i.name}</span>,
+    },
+    {
+      key: "barcode",
+      header: "Barcode",
       render: (i) => (
-        <span className="font-medium">{i.name}</span>
+        <span className="font-mono text-xs">
+          {i.barcode || "-"}
+        </span>
       ),
     },
     {

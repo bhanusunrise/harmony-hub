@@ -27,7 +27,7 @@ export function useItems(params?: FetchItemsParams) {
 
   useEffect(() => {
     fetchItems();
-  }, [JSON.stringify(params)]); // 🔥 same pattern as units
+  }, [JSON.stringify(params)]); // supports barcode now too
 
   return {
     data,
