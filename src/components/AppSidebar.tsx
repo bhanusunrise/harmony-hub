@@ -43,6 +43,7 @@ const mainNav = [
   { title: "Supplier Returns", url: "/supplier_returns", icon: RotateCcw},
   { title: "Accounts", url: "/accounts", icon: UserCircle},
   { title: "Transactions", url: "/transactions", icon: Receipt},
+  { title: "Reports", url: "/reports", icon: BarChart3 },
 ];
 
 const catalogNav = [
