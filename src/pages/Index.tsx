@@ -1,2 +1,2 @@
-import Dashboard from "./Dashboard";
+import Dashboard from "./DashboardPage";
 export default Dashboard;
