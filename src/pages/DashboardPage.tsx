@@ -25,6 +25,7 @@ import {
 } from "recharts";
 
 import { useDashboard } from "@/hooks/dashboard/useDashboard";
+import { link } from "fs";
 
 export default function DashboardPage() {
   const { data, loading, error } = useDashboard({
@@ -154,35 +155,40 @@ export default function DashboardPage() {
           </ResponsiveContainer>
         </div>
 
-        {/* ⚡ QUICK ACTIONS */}
+        {/* ⚡ QUICK Links */}
         <div className="lg:col-span-2 rounded-lg border bg-card p-5 shadow-card animate-reveal-up">
           <h2 className="text-sm font-medium text-muted-foreground mb-4">
-            Quick Actions
+            Quick Links
           </h2>
 
           <div className="space-y-2.5">
             {[
               {
-                label: "New Order",
-                desc: "Create supplier order",
+                label: "Orders List",
+                desc: "View orders page",
                 icon: ShoppingCart,
+                link: "/orders",
               },
               {
-                label: "Add Inventory",
-                desc: "Register new items",
+                label: "Inventory",
+                desc: "View inventory page",
                 icon: Package,
+                link: "/inventory",
               },
               {
-                label: "Create Invoice",
+                label: "POS",
                 desc: "Bill a customer",
                 icon: DollarSign,
+                link: "/billing",
               },
               {
                 label: "Process Return",
                 desc: "Handle a return",
                 icon: RotateCcw,
+                link: "/returns",
               },
             ].map((action) => (
+              <a href={action.link} target="_blank" rel="noopener noreferrer">
               <button
                 key={action.label}
                 className="w-full flex items-center gap-3 rounded-lg border px-4 py-3 text-left transition-all duration-150 hover:shadow-card-hover hover:border-primary/20 active:scale-[0.98]"
@@ -199,6 +205,7 @@ export default function DashboardPage() {
                   </p>
                 </div>
               </button>
+              </a>
             ))}
           </div>
         </div>
