@@ -74,7 +74,7 @@ export async function deleteSupplierOrderApi(
   );
 }
 
-// 🔥 NEW: PAY SUPPLIER ORDER
+// 🔹 PAY SUPPLIER ORDER
 export async function paySupplierOrderApi(
   id: number,
   payload: PaySupplierOrderRequest
@@ -88,6 +88,7 @@ export async function paySupplierOrderApi(
   );
 }
 
+// 🔹 GET PAYMENTS
 export async function getSupplierOrderPaymentsApi(
   id: number
 ): Promise<SupplierOrderPayment[]> {

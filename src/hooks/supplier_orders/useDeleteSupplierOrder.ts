@@ -8,6 +8,8 @@ export function useDeleteSupplierOrder() {
   const deleteSupplierOrder = async (id: number) => {
     try {
       setLoading(true);
+      setError(null); // 🔥 reset
+
       const res = await deleteSupplierOrderApi(id);
       return res;
     } catch (err: any) {

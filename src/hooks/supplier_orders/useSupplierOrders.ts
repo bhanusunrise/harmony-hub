@@ -15,8 +15,11 @@ export function useSupplierOrders(params?: FetchSupplierOrdersParams) {
   const fetchOrders = async () => {
     try {
       setLoading(true);
+      setError(null); // 🔥 reset
+
       const res: FetchSupplierOrdersResponse =
         await getSupplierOrdersApi(params);
+
       setData(res.data);
       setCount(res.count);
     } catch (err: any) {
@@ -28,7 +31,7 @@ export function useSupplierOrders(params?: FetchSupplierOrdersParams) {
 
   useEffect(() => {
     fetchOrders();
-  }, [JSON.stringify(params)]); // 🔥 same pattern
+  }, [JSON.stringify(params)]);
 
   return {
     data,

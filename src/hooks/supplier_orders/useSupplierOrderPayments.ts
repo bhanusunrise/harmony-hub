@@ -13,7 +13,6 @@ export function useSupplierOrderPayments(orderId?: number) {
     try {
       const res = await getSupplierOrderPaymentsApi(orderId);
       setData(res);
-      console.log("Fetched payments:", res); // ✅ Debug log
     } finally {
       setLoading(false);
     }

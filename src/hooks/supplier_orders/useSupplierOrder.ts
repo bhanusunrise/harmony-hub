@@ -12,6 +12,8 @@ export function useSupplierOrder(id?: number) {
 
     try {
       setLoading(true);
+      setError(null); // 🔥 reset
+
       const res = await getSupplierOrderByIdApi(id);
       setData(res);
     } catch (err: any) {

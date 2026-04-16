@@ -15,6 +15,8 @@ export function usePaySupplierOrder() {
   ): Promise<PaySupplierOrderResponse> => {
     try {
       setLoading(true);
+      setError(null); // 🔥 reset
+
       const res = await paySupplierOrderApi(id, payload);
       return res;
     } catch (err: any) {

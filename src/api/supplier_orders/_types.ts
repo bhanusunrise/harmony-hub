@@ -15,6 +15,7 @@ export interface Unit {
 export interface Item {
   id: number;
   name: string;
+  barcode?: string; // 🔥 NEW
   units: Unit;
 }
 
@@ -26,18 +27,26 @@ export interface SupplierOrderItem {
   items: Item;
 }
 
-// 🔹 SUPPLIER ORDER (UPDATED)
+// 🔹 SUPPLIER ORDER
 export interface SupplierOrder {
   id: number;
   created_at: string;
   ordered_data: string;
   expected_date: string;
 
-  total_amount: number; // ✅ NEW
-  status: "pending" | "paid"; // ✅ NEW
+  total_amount: number;
+  status: "pending" | "paid";
 
   suppliers: Supplier;
   supplier_order_items: SupplierOrderItem[];
+}
+
+// 🔥 COMMON ITEM INPUT (REUSABLE)
+export interface SupplierOrderItemInput {
+  item_id?: number;
+  barcode?: string; // 🔥 NEW
+  unit_price: number;
+  quantity: number;
 }
 
 // 🔹 CREATE REQUEST
@@ -46,13 +55,9 @@ export interface CreateSupplierOrderRequest {
   ordered_data: string;
   expected_date: string;
 
-  location_id: number; // ✅ REQUIRED (for stock)
+  location_id: number;
 
-  items: {
-    item_id: number;
-    unit_price: number;
-    quantity: number;
-  }[];
+  items: SupplierOrderItemInput[]; // 🔥 UPDATED
 }
 
 // 🔹 UPDATE REQUEST
@@ -61,11 +66,7 @@ export interface UpdateSupplierOrderRequest {
   ordered_data: string;
   expected_date: string;
 
-  items: {
-    item_id: number;
-    unit_price: number;
-    quantity: number;
-  }[];
+  items: SupplierOrderItemInput[]; // 🔥 UPDATED
 }
 
 // 🔹 FETCH PARAMS
@@ -97,13 +98,13 @@ export interface DeleteSupplierOrderResponse {
   message: string;
 }
 
-// 🔹 PAY REQUEST (NEW)
+// 🔹 PAY REQUEST
 export interface PaySupplierOrderRequest {
   account_id: number;
   amount: number;
 }
 
-// 🔹 PAY RESPONSE (NEW)
+// 🔹 PAY RESPONSE
 export interface PaySupplierOrderResponse {
   message: string;
   remaining?: number;

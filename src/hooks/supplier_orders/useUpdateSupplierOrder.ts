@@ -12,6 +12,15 @@ export function useUpdateSupplierOrder() {
   ) => {
     try {
       setLoading(true);
+      setError(null); // 🔥 reset
+
+      // 🔥 validate items
+      data.items?.forEach((item, index) => {
+        if (!item.item_id && !item.barcode) {
+          throw new Error(`Item at index ${index} requires item_id or barcode`);
+        }
+      });
+
       const res = await updateSupplierOrderApi(id, data);
       return res;
     } catch (err: any) {

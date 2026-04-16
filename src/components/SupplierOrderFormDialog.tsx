@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { useSuppliers } from "@/hooks/suppliers/useSuppliers";
 import { useItems } from "@/hooks/items/useItems";
 import { useLocations } from "@/hooks/locations/useLocations";
+import { useBarcodeScanner } from "@/hooks/barcodes/useBarcodeScanner"; // 🔥 NEW
 
 import type { SupplierOrder } from "@/api/supplier_orders/_types";
 
@@ -39,12 +40,13 @@ export function SupplierOrderFormDialog({
   const open = controlledOpen ?? internalOpen;
   const setOpen = onOpenChange ?? setInternalOpen;
 
-  // 🔹 DATA
   const { data: suppliers } = useSuppliers({ limit: 100 });
   const { data: itemsData } = useItems({ limit: 100 });
   const { data: locations } = useLocations({ limit: 100 });
 
-  // 🔹 STATE
+  // 🔥 barcode scanner
+  const { barcode: scannedBarcode, setBarcode: resetScan } = useBarcodeScanner();
+
   const [supplierId, setSupplierId] = useState("");
   const [locationId, setLocationId] = useState("");
   const [orderedDate, setOrderedDate] = useState("");
@@ -57,13 +59,12 @@ export function SupplierOrderFormDialog({
       setSupplierId(String(editData.suppliers?.id || ""));
       setOrderedDate(editData.ordered_data);
       setExpectedDate(editData.expected_date);
-
-      // ⚠️ location not available in edit response → keep empty
       setLocationId("");
 
       setItems(
         editData.supplier_order_items.map((i) => ({
           item_id: i.items.id,
+          barcode: i.items.barcode || "",
           unit_price: i.unit_price,
           quantity: i.quantity,
         }))
@@ -77,20 +78,60 @@ export function SupplierOrderFormDialog({
     }
   }, [editData, open]);
 
+  // 🔥 HANDLE SCAN → AUTO ADD ITEM
+  useEffect(() => {
+    if (!scannedBarcode || !open) return;
+
+    const found = itemsData.find((i) => i.barcode === scannedBarcode);
+
+    if (!found) {
+      toast.error("Item not found for scanned barcode");
+      return;
+    }
+
+    setItems((prev) => [
+      ...prev,
+      {
+        item_id: found.id,
+        barcode: scannedBarcode,
+        unit_price: "",
+        quantity: "",
+      },
+    ]);
+
+    resetScan(null);
+    toast.success(`Added: ${found.name}`);
+  }, [scannedBarcode, open]);
+
   // 🔹 ADD ITEM
   const addItem = () => {
-    setItems([...items, { item_id: "", unit_price: "", quantity: "" }]);
+    setItems([...items, { item_id: "", barcode: "", unit_price: "", quantity: "" }]);
   };
 
-  // 🔹 REMOVE ITEM
   const removeItem = (index: number) => {
     setItems(items.filter((_, i) => i !== index));
   };
 
-  // 🔹 UPDATE ITEM
   const updateItem = (index: number, field: string, value: any) => {
     const updated = [...items];
     updated[index][field] = value;
+
+    // 🔥 barcode → auto resolve item_id
+    if (field === "barcode") {
+      const found = itemsData.find((i) => i.barcode === value);
+      if (found) {
+        updated[index].item_id = found.id;
+      }
+    }
+
+    // 🔥 item_id → set barcode
+    if (field === "item_id") {
+      const found = itemsData.find((i) => i.id === Number(value));
+      if (found) {
+        updated[index].barcode = found.barcode || "";
+      }
+    }
+
     setItems(updated);
   };
 
@@ -107,9 +148,10 @@ export function SupplierOrderFormDialog({
       supplier_id: Number(supplierId),
       ordered_data: orderedDate,
       expected_date: expectedDate,
-      location_id: Number(locationId), // ✅ IMPORTANT
+      location_id: Number(locationId),
       items: items.map((i) => ({
-        item_id: Number(i.item_id),
+        item_id: i.item_id || undefined,
+        barcode: i.barcode || undefined,
         unit_price: Number(i.unit_price),
         quantity: Number(i.quantity),
       })),
@@ -119,7 +161,7 @@ export function SupplierOrderFormDialog({
   };
 
   const dialog = (
-    <DialogContent className="max-w-2xl">
+    <DialogContent className="max-w-3xl">
       <DialogHeader>
         <DialogTitle>
           {editData ? "Edit Order" : "Create Order"}
@@ -127,130 +169,91 @@ export function SupplierOrderFormDialog({
       </DialogHeader>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* 🔹 Supplier */}
+
+        {/* Supplier */}
         <div className="space-y-2">
           <Label>Supplier *</Label>
-          <select
-            className="w-full border rounded px-3 py-2"
+          <select className="w-full border rounded px-3 py-2"
             value={supplierId}
-            onChange={(e) => setSupplierId(e.target.value)}
-          >
+            onChange={(e) => setSupplierId(e.target.value)}>
             <option value="">Select supplier</option>
             {suppliers.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
+              <option key={s.id} value={s.id}>{s.name}</option>
             ))}
           </select>
         </div>
 
-        {/* 🔹 Location */}
+        {/* Location */}
         <div className="space-y-2">
           <Label>Location *</Label>
-          <select
-            className="w-full border rounded px-3 py-2"
+          <select className="w-full border rounded px-3 py-2"
             value={locationId}
-            onChange={(e) => setLocationId(e.target.value)}
-          >
+            onChange={(e) => setLocationId(e.target.value)}>
             <option value="">Select location</option>
             {locations.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.name}
-              </option>
+              <option key={l.id} value={l.id}>{l.name}</option>
             ))}
           </select>
         </div>
 
-        {/* 🔹 Dates */}
+        {/* Dates */}
         <div className="grid grid-cols-2 gap-4">
-          <div>
-            <Label>Ordered Date *</Label>
-            <Input
-              type="date"
-              value={orderedDate}
-              onChange={(e) => setOrderedDate(e.target.value)}
-            />
-          </div>
-
-          <div>
-            <Label>Expected Date</Label>
-            <Input
-              type="date"
-              value={expectedDate}
-              onChange={(e) => setExpectedDate(e.target.value)}
-            />
-          </div>
+          <Input type="date" value={orderedDate} onChange={(e)=>setOrderedDate(e.target.value)} />
+          <Input type="date" value={expectedDate} onChange={(e)=>setExpectedDate(e.target.value)} />
         </div>
 
-        {/* 🔹 Items */}
+        {/* ITEMS */}
         <div className="space-y-2">
           <div className="flex justify-between">
             <Label>Items *</Label>
             <Button type="button" size="sm" onClick={addItem}>
-              <Plus className="w-4 h-4 mr-1" />
-              Add Item
+              <Plus className="w-4 h-4 mr-1" /> Add Item
             </Button>
           </div>
 
           {items.map((item, index) => (
-            <div key={index} className="grid grid-cols-4 gap-2">
+            <div key={index} className="grid grid-cols-5 gap-2">
+
+              {/* Barcode */}
+              <Input
+                placeholder="Scan / Barcode"
+                value={item.barcode || ""}
+                onChange={(e)=>updateItem(index,"barcode",e.target.value)}
+              />
+
               {/* Item */}
               <select
                 className="border rounded px-2"
                 value={item.item_id}
-                onChange={(e) =>
-                  updateItem(index, "item_id", e.target.value)
-                }
+                onChange={(e)=>updateItem(index,"item_id",e.target.value)}
               >
                 <option value="">Item</option>
-                {itemsData.map((i) => (
-                  <option key={i.id} value={i.id}>
-                    {i.name}
-                  </option>
+                {itemsData.map((i)=>(
+                  <option key={i.id} value={i.id}>{i.name}</option>
                 ))}
               </select>
 
-              {/* Price */}
-              <Input
-                placeholder="Price"
-                type="number"
+              <Input placeholder="Price" type="number"
                 value={item.unit_price}
-                onChange={(e) =>
-                  updateItem(index, "unit_price", e.target.value)
-                }
+                onChange={(e)=>updateItem(index,"unit_price",e.target.value)}
               />
 
-              {/* Quantity */}
-              <Input
-                placeholder="Qty"
-                type="number"
+              <Input placeholder="Qty" type="number"
                 value={item.quantity}
-                onChange={(e) =>
-                  updateItem(index, "quantity", e.target.value)
-                }
+                onChange={(e)=>updateItem(index,"quantity",e.target.value)}
               />
 
-              {/* Remove */}
-              <Button
-                type="button"
-                variant="destructive"
-                onClick={() => removeItem(index)}
-              >
-                <Trash className="w-4 h-4" />
+              <Button type="button" variant="destructive"
+                onClick={()=>removeItem(index)}>
+                <Trash className="w-4 h-4"/>
               </Button>
             </div>
           ))}
         </div>
 
-        {/* 🔹 Actions */}
         <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-            Cancel
-          </Button>
-
-          <Button type="submit">
-            {editData ? "Update" : "Create"}
-          </Button>
+          <Button type="button" variant="outline" onClick={()=>setOpen(false)}>Cancel</Button>
+          <Button type="submit">{editData ? "Update" : "Create"}</Button>
         </div>
       </form>
     </DialogContent>
@@ -261,8 +264,7 @@ export function SupplierOrderFormDialog({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
           <Button size="sm">
-            <Plus className="w-4 h-4 mr-1" />
-            New Order
+            <Plus className="w-4 h-4 mr-1" /> New Order
           </Button>
         </DialogTrigger>
         {dialog}

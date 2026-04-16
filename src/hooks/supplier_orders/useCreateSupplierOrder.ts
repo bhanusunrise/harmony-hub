@@ -9,11 +9,18 @@ export function useCreateSupplierOrder() {
   const createSupplierOrder = async (data: CreateSupplierOrderRequest) => {
     try {
       setLoading(true);
+      setError(null); // 🔥 reset
 
-      // ⚠️ ensure location_id exists
       if (!data.location_id) {
         throw new Error("location_id is required");
       }
+
+      // 🔥 optional validation (barcode OR item_id)
+      data.items.forEach((item, index) => {
+        if (!item.item_id && !item.barcode) {
+          throw new Error(`Item at index ${index} requires item_id or barcode`);
+        }
+      });
 
       const res = await createSupplierOrderApi(data);
       return res;
