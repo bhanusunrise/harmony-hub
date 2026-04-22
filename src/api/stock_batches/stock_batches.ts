@@ -9,6 +9,7 @@ import {
   ReduceStockResponse,
   GroupedStock,
   FetchGroupedStockParams,
+  FetchStockByBarcodeParams,
 } from "./_types";
 
 // 🔹 ADD STOCK (CREATE BATCH)
@@ -31,7 +32,7 @@ export async function sellStockApi(
   });
 }
 
-// 🔹 NEW: REDUCE STOCK (FIFO WITHOUT SALES)
+// 🔹 REDUCE STOCK (FIFO WITHOUT SALES)
 export async function reduceStockApi(
   data: ReduceStockRequest
 ): Promise<ReduceStockResponse> {
@@ -62,7 +63,7 @@ export async function getStockBatchesApi(
   return apiClient<StockBatch[]>(url);
 }
 
-// 🔹 NEW: GET GROUPED STOCK BY SELLING PRICE
+// 🔹 GET GROUPED STOCK BY SELLING PRICE
 export async function getGroupedStockApi(
   params: FetchGroupedStockParams
 ): Promise<GroupedStock[]> {
@@ -77,4 +78,23 @@ export async function getGroupedStockApi(
   return apiClient<GroupedStock[]>(
     `/stock-batches/grouped?${query.toString()}`
   );
+}
+
+// 🔥 NEW: GET STOCK BY BARCODE
+export async function getStockByBarcodeApi(
+  params: FetchStockByBarcodeParams
+): Promise<StockBatch[]> {
+  const query = new URLSearchParams();
+
+  if (params.location_id) {
+    query.append("location_id", String(params.location_id));
+  }
+
+  const queryString = query.toString();
+
+  const url = queryString
+    ? `/stock-batches/barcode/${params.barcode}?${queryString}`
+    : `/stock-batches/barcode/${params.barcode}`;
+
+  return apiClient<StockBatch[]>(url);
 }

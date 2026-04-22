@@ -38,7 +38,7 @@ export interface ReduceStockRequest {
 export interface UsedBatch {
   batch_id: number;
   quantity: number;
-  selling_price?: number; // optional (not returned in reduce API)
+  selling_price?: number;
   purchase_price?: number;
 }
 
@@ -73,5 +73,11 @@ export interface FetchStockBatchesParams {
 // 🔹 GROUPED FETCH PARAMS (NEW)
 export interface FetchGroupedStockParams {
   item_id: number;
+  location_id?: number;
+}
+
+// 🔥 NEW: FETCH BY BARCODE PARAMS
+export interface FetchStockByBarcodeParams {
+  barcode: string;
   location_id?: number;
 }
