@@ -64,17 +64,32 @@ export default function CartPage() {
   );
 
   // 🔥 AUTO SELECT ITEM FROM BARCODE
-  useEffect(() => {
-    if (!scannedBarcode || !barcodeStock || barcodeStock.length === 0) return;
+ useEffect(() => {
+  if (!scannedBarcode || !barcodeStock?.length) return;
 
-    const itemId = barcodeStock[0].item_id;
+  const itemId = String(barcodeStock[0].item_id);
 
-    setSelectedItem(String(itemId));
+  // ✅ Check if item exists in dropdown
+  const exists = activeItems.some(
+    (i) => String(i.id) === itemId
+  );
 
-    toast.success("Item detected");
+  if (!exists) {
+    toast.error("Scanned item not in active items");
+    resetScanned(null);
+    return;
+  }
 
-    resetScanned(null); // ✅ prevent loop
-  }, [barcodeStock, scannedBarcode]);
+  // ✅ Only update if different (prevents flicker)
+  setSelectedItem((prev) => {
+    if (prev === itemId) return prev;
+    return itemId;
+  });
+
+  toast.success("Item selected from barcode");
+
+  resetScanned(null);
+}, [barcodeStock, scannedBarcode, activeItems]);
 
   // 🔥 HANDLE BARCODE ERROR
   useEffect(() => {
