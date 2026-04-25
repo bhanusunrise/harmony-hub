@@ -1,3 +1,8 @@
+/**
+ * AccountsPage
+ * Page for managing accounts including create, update, delete, and listing.
+ */
+
 import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";
@@ -13,10 +18,11 @@ import { useDeleteAccount } from "@/hooks/accounts/useDeleteAccount";
 import type { Account } from "@/api/accounts/_types";
 
 export default function AccountsPage() {
+  // State
   const [editItem, setEditItem] = useState<Account | null>(null);
   const [editOpen, setEditOpen] = useState(false);
 
-  // 🔹 HOOKS
+  // Data fetching
   const { data, refetch } = useAccounts({
     limit: 50,
     offset: 0,
@@ -28,7 +34,9 @@ export default function AccountsPage() {
   const { updateAccount } = useUpdateAccount();
   const { deleteAccount } = useDeleteAccount();
 
-  // 🔹 CREATE
+  // Handlers
+
+  // Create account
   const handleAdd = async (account: Omit<Account, "id" | "created_at">) => {
     try {
       await createAccount(account);
@@ -39,7 +47,7 @@ export default function AccountsPage() {
     }
   };
 
-  // 🔹 UPDATE
+  // Update account
   const handleUpdate = async (account: Omit<Account, "id" | "created_at">) => {
     if (!editItem) return;
 
@@ -54,7 +62,7 @@ export default function AccountsPage() {
     }
   };
 
-  // 🔹 DELETE
+  // Delete account
   const handleDelete = async (id: number) => {
     try {
       await deleteAccount({ id });
@@ -65,7 +73,7 @@ export default function AccountsPage() {
     }
   };
 
-  // 🔹 TABLE COLUMNS
+  // Table configuration
   const columns: Column<Account>[] = [
     {
       key: "id",
@@ -109,6 +117,7 @@ export default function AccountsPage() {
     },
   ];
 
+  // UI Sections
   return (
     <div className="space-y-6 max-w-7xl">
       <PageHeader
@@ -117,6 +126,7 @@ export default function AccountsPage() {
         actions={<AccountFormDialog onSubmit={handleAdd} />}
       />
 
+      {/* DataTable handles loading state internally */}
       <DataTable data={data} columns={columns} />
 
       <AccountFormDialog

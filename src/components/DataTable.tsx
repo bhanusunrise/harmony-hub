@@ -7,6 +7,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ReactNode } from "react";
+import Loader from "@/components/Loader";
 
 export interface Column<T> {
   key: string;

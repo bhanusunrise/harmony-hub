@@ -1,5 +1,3 @@
-"use client";
-
 import { useState, useRef } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";

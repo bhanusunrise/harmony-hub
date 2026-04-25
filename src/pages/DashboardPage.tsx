@@ -1,5 +1,3 @@
-"use client";
-
 import { PageHeader } from "@/components/PageHeader";
 import { StatCard } from "@/components/StatCard";
 import { DataTable, Column } from "@/components/DataTable";

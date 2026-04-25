@@ -1,5 +1,3 @@
-"use client";
-
 import { AddReturnDialog } from "@/components/AddReturnDialog";
 
 interface Props {
