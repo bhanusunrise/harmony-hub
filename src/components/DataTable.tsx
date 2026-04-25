@@ -48,10 +48,12 @@ export function DataTable<T extends Record<string, any>>({
         <TableBody>
           {isLoading ? (
             <TableRow>
-              <TableCell colSpan={columns.length} className="text-center py-10">
-                <Loader />
-              </TableCell>
-            </TableRow>
+  <TableCell colSpan={columns.length} className="py-10">
+    <div className="flex items-center justify-center w-full">
+      <Loader />
+    </div>
+  </TableCell>
+</TableRow>
           ) : (
             data.map((item, i) => (
               <TableRow
