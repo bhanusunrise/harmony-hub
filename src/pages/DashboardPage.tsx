@@ -1,3 +1,8 @@
+/**
+ * DashboardPage
+ * Displays overall system metrics, charts, quick links, and recent billing activity.
+ */
+
 import { PageHeader } from "@/components/PageHeader";
 import { StatCard } from "@/components/StatCard";
 import { DataTable, Column } from "@/components/DataTable";
@@ -23,41 +28,38 @@ import {
 } from "recharts";
 
 import { useDashboard } from "@/hooks/dashboard/useDashboard";
-import { link } from "fs";
 
 export default function DashboardPage() {
+  // Data fetching
   const { data, loading, error } = useDashboard({
     limit: 5,
   });
 
-  // 🔹 LOADING STATE
-  if (loading) {
-    return <div className="p-6">Loading dashboard...</div>;
-  }
-
-  // 🔹 ERROR STATE
+  // Error state
   if (error || !data) {
     return <div className="p-6 text-red-500">{error || "Failed to load"}</div>;
   }
 
-  // 🔥 TRANSFORM: Chart Data (Most Sold Items)
+  // Transformations
+
+  // Chart data for most sold items
   const chartData =
     data.most_sold_items?.map((item) => ({
       name: item.name,
       sold: item.sold,
     })) || [];
 
-  // 🔥 TRANSFORM: Recent Orders (from supplier_orders not available → using bills)
+  // Recent bills mapped to table format
   const recentOrders =
     data.recent_bills?.map((bill) => ({
       id: bill.id,
       supplier: bill.customer_name || "Walk-in",
       items: bill.sale_items?.length || 0,
       total: bill.final_amount,
-      status: "completed", // fallback (you can improve later)
+      status: "completed",
     })) || [];
 
-  // 🔹 TABLE COLUMNS
+  // Table configuration
   const recentOrderCols: Column<any>[] = [
     {
       key: "id",
@@ -85,6 +87,7 @@ export default function DashboardPage() {
     },
   ];
 
+  // UI Sections
   return (
     <div className="space-y-6 max-w-7xl">
       <PageHeader
@@ -92,7 +95,7 @@ export default function DashboardPage() {
         description="Overview of your hardware operations"
       />
 
-      {/* 🔥 STAT CARDS */}
+      {/* Stat cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 stagger-children">
         <StatCard
           title="Total Orders"
@@ -131,9 +134,9 @@ export default function DashboardPage() {
         />
       </div>
 
-      {/* 🔥 CHART + ACTIONS */}
+      {/* Chart and quick links */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-        {/* 📊 MOST SOLD ITEMS */}
+        {/* Most sold items chart */}
         <div className="lg:col-span-3 rounded-lg border bg-card p-5 shadow-card animate-reveal-up">
           <h2 className="text-sm font-medium text-muted-foreground mb-4">
             Most Sold Items
@@ -141,10 +144,7 @@ export default function DashboardPage() {
 
           <ResponsiveContainer width="100%" height={240}>
             <BarChart data={chartData} barSize={32}>
-              <CartesianGrid
-                strokeDasharray="3 3"
-                vertical={false}
-              />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} />
               <XAxis dataKey="name" />
               <YAxis />
               <Tooltip />
@@ -153,7 +153,7 @@ export default function DashboardPage() {
           </ResponsiveContainer>
         </div>
 
-        {/* ⚡ QUICK Links */}
+        {/* Quick links */}
         <div className="lg:col-span-2 rounded-lg border bg-card p-5 shadow-card animate-reveal-up">
           <h2 className="text-sm font-medium text-muted-foreground mb-4">
             Quick Links
@@ -186,39 +186,38 @@ export default function DashboardPage() {
                 link: "/returns",
               },
             ].map((action) => (
-              <a href={action.link} target="_blank" rel="noopener noreferrer">
-              <button
+              <a
                 key={action.label}
-                className="w-full flex items-center gap-3 rounded-lg border px-4 py-3 text-left transition-all duration-150 hover:shadow-card-hover hover:border-primary/20 active:scale-[0.98]"
+                href={action.link}
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                <div className="rounded-md bg-muted p-2">
-                  <action.icon className="h-4 w-4 text-muted-foreground" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-foreground">
-                    {action.label}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {action.desc}
-                  </p>
-                </div>
-              </button>
+                <button className="w-full flex items-center gap-3 rounded-lg border px-4 py-3 text-left transition-all duration-150 hover:shadow-card-hover hover:border-primary/20 active:scale-[0.98]">
+                  <div className="rounded-md bg-muted p-2">
+                    <action.icon className="h-4 w-4 text-muted-foreground" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-foreground">
+                      {action.label}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {action.desc}
+                    </p>
+                  </div>
+                </button>
               </a>
             ))}
           </div>
         </div>
       </div>
 
-      {/* 🔥 RECENT BILLS TABLE */}
+      {/* Recent bills table */}
       <div>
         <h2 className="text-sm font-medium text-muted-foreground mb-3">
           Recent Bills
         </h2>
 
-        <DataTable
-          data={recentOrders}
-          columns={recentOrderCols}
-        />
+        <DataTable data={recentOrders} columns={recentOrderCols} />
       </div>
     </div>
   );
