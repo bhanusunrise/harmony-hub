@@ -6,6 +6,7 @@ import { DataTable, Column } from "@/components/DataTable";
 
 import {
   DollarSign,
+  Loader,
   Package,
   TrendingUp,
 } from "lucide-react";
@@ -32,7 +33,17 @@ export default function ReportsPage() {
   const loading = salesLoading || invLoading || finLoading;
 
   if (loading) {
-    return <div className="p-6">Loading reports...</div>;
+    return (
+      <>
+        <div className="space-y-6 max-w-7xl">
+      <PageHeader
+        title="Reports"
+        description="Business insights and analytics"
+      />
+      </div>
+      <div className="flex items-center justify-center w-full h-screen"><Loader /></div>
+      </>
+    )
   }
 
   // =============================
