@@ -6,7 +6,6 @@ import { DataTable, Column } from "@/components/DataTable";
 
 import {
   DollarSign,
-  Loader,
   Package,
   TrendingUp,
 } from "lucide-react";
@@ -14,6 +13,7 @@ import {
 import { useSalesReport } from "@/hooks/reports/useSalesReport";
 import { useInventoryReport } from "@/hooks/reports/useInventoryReport";
 import { useFinancialReport } from "@/hooks/reports/useFinancialReport";
+import Loader from "@/components/Loader";
 
 export default function ReportsPage() {
   // 🔹 FILTER STATE
