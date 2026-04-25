@@ -26,6 +26,7 @@ import SupplierReturnsPage from "./pages/SupplierReturnsPage";
 import AccountsPage from "./pages/AccountsPage";
 import TransactionsPage from "./pages/TransactionsPage";
 import ReportsPage from "./pages/ReportsPage";
+import Loader from "@/components/Loader";
 
 const queryClient = new QueryClient();
 
@@ -52,7 +53,9 @@ function ProtectedRoutes() {
 
   // 🔄 WAIT FOR AUTH CHECK
   if (loading) {
-    return <div className="p-6">Loading...</div>;
+    return(
+      <div className="flex items-center justify-center w-full h-screen"><Loader /></div>
+    );
   }
 
   if (!isAuthenticated) {
