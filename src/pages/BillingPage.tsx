@@ -1,3 +1,8 @@
+/**
+ * BillingPage
+ * Page for viewing and managing sales invoices with preview and print support.
+ */
+
 import { useState, useRef } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";
@@ -12,6 +17,7 @@ import { Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function BillingPage() {
+  // State
   const { data, loading, error } = useSales();
   const { toast } = useToast();
 
@@ -20,12 +26,15 @@ export default function BillingPage() {
 
   const printRef = useRef<HTMLDivElement>(null);
 
+  // Handlers
+
+  // Open preview dialog for selected sale
   const handlePreview = (sale: Sale) => {
     setSelectedSale(sale);
     setPreviewOpen(true);
   };
 
-  // 🔹 Convert Sale → Cart format
+  // Convert sale items into cart format used by BillPDF
   const mapSaleToCart = (sale: Sale) => {
     return (
       sale.sale_items?.map((item) => ({
@@ -39,13 +48,12 @@ export default function BillingPage() {
     );
   };
 
+  // Table configuration
   const columns: Column<Sale>[] = [
     {
       key: "id",
       header: "Invoice",
-      render: (s) => (
-        <span className="font-medium">INV-{s.id}</span>
-      ),
+      render: (s) => <span className="font-medium">INV-{s.id}</span>,
     },
     {
       key: "customer_name",
@@ -93,6 +101,7 @@ export default function BillingPage() {
     },
   ];
 
+  // UI Sections
   return (
     <div className="space-y-6 max-w-7xl">
       <PageHeader
@@ -100,14 +109,15 @@ export default function BillingPage() {
         description="Manage invoices and payments"
       />
 
-      {loading && <div>Loading...</div>}
+      {/* Error state */}
       {error && <div className="text-red-500">{error}</div>}
 
-      {!loading && !error && (
+      {/* Data table handles loading internally */}
+      {!error && (
         <DataTable data={data} columns={columns} />
       )}
 
-      {/* 🔹 Hidden Printable Content */}
+      {/* Hidden printable content */}
       {selectedSale && (
         <div className="hidden">
           <BillPDF
@@ -116,13 +126,13 @@ export default function BillingPage() {
             subtotal={selectedSale.total_amount}
             discount={selectedSale.discount}
             grandTotal={selectedSale.final_amount}
-            date={selectedSale.created_at} // 🔥 FIXED
+            date={selectedSale.created_at}
             printRef={printRef}
           />
         </div>
       )}
 
-      {/* 🔹 Preview Dialog */}
+      {/* Preview dialog */}
       <BillPreview
         open={previewOpen}
         onOpenChange={setPreviewOpen}
@@ -135,7 +145,7 @@ export default function BillingPage() {
             subtotal={selectedSale.total_amount}
             discount={selectedSale.discount}
             grandTotal={selectedSale.final_amount}
-            date={selectedSale.created_at} // 🔥 FIXED
+            date={selectedSale.created_at}
           />
         )}
       </BillPreview>
