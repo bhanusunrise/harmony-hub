@@ -8,7 +8,9 @@ import {
   DeleteAccountResponse,
 } from "./_types";
 
-// 🔹 CREATE ACCOUNT
+/*
+  CREATE ACCOUNT
+*/
 export async function createAccountApi(
   data: CreateAccountRequest
 ): Promise<Account[]> {
@@ -18,17 +20,23 @@ export async function createAccountApi(
   });
 }
 
-// 🔹 FETCH ACCOUNTS
+/*
+  FETCH ACCOUNTS
+  Supports search, pagination, and sorting.
+  Ensures all valid query params are passed correctly, including 0 values.
+*/
 export async function getAccountsApi(
   params?: FetchAccountsParams
 ): Promise<FetchAccountsResponse> {
   const query = new URLSearchParams();
 
-  if (params?.q) query.append("q", params.q);
-  if (params?.limit) query.append("limit", String(params.limit));
-  if (params?.offset) query.append("offset", String(params.offset));
-  if (params?.order_by) query.append("order_by", params.order_by);
-  if (params?.order_dir) query.append("order_dir", params.order_dir);
+  if (params) {
+    if (params.q !== undefined) query.append("q", params.q);
+    if (params.limit !== undefined) query.append("limit", String(params.limit));
+    if (params.offset !== undefined) query.append("offset", String(params.offset));
+    if (params.order_by !== undefined) query.append("order_by", params.order_by);
+    if (params.order_dir !== undefined) query.append("order_dir", params.order_dir);
+  }
 
   const queryString = query.toString();
   const url = queryString ? `/accounts?${queryString}` : "/accounts";
@@ -36,12 +44,16 @@ export async function getAccountsApi(
   return apiClient<FetchAccountsResponse>(url);
 }
 
-// 🔹 GET SINGLE ACCOUNT
+/*
+  GET SINGLE ACCOUNT
+*/
 export async function getAccountByIdApi(id: number): Promise<Account> {
   return apiClient<Account>(`/accounts/${id}`);
 }
 
-// 🔹 UPDATE ACCOUNT
+/*
+  UPDATE ACCOUNT
+*/
 export async function updateAccountApi(
   id: number,
   data: UpdateAccountRequest
@@ -52,7 +64,10 @@ export async function updateAccountApi(
   });
 }
 
-// 🔹 DELETE ACCOUNT
+/*
+  DELETE ACCOUNT
+  Supports single or multiple deletion.
+*/
 export async function deleteAccountApi(
   payload: { id?: number; ids?: number[] }
 ): Promise<DeleteAccountResponse> {

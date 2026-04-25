@@ -1,6 +1,7 @@
 /**
  * AccountsPage
  * Page for managing accounts including create, update, delete, and listing.
+ * Extended with search, sorting, and pagination support.
  */
 
 import { useState } from "react";
@@ -8,6 +9,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";
 import { AccountFormDialog } from "@/components/AccountFormDialog";
 import { EditDeleteActions } from "@/components/EditDeleteActions";
+import { Pagination } from "@/components/Pagination";
 import { toast } from "sonner";
 
 import { useAccounts } from "@/hooks/accounts/useAccounts";
@@ -21,10 +23,17 @@ export default function AccountsPage() {
   // State
   const [editItem, setEditItem] = useState<Account | null>(null);
   const [editOpen, setEditOpen] = useState(false);
+  const [search, setSearch] = useState("");
 
-  // Data fetching
-  const { data, refetch } = useAccounts({
-    limit: 50,
+  // Data fetching (now controlled)
+  const {
+    data,
+    count,
+    params,
+    setParams,
+    refetch,
+  } = useAccounts({
+    limit: 10,
     offset: 0,
     order_by: "id",
     order_dir: "desc",
@@ -73,11 +82,50 @@ export default function AccountsPage() {
     }
   };
 
+  /*
+    Handle search input.
+    Resets pagination when searching.
+  */
+  const handleSearch = (value: string) => {
+    setSearch(value);
+    setParams({
+      q: value,
+      offset: 0,
+    });
+  };
+
+  /*
+    Handle sorting.
+    Toggles direction when same column is clicked.
+  */
+  const handleSort = (column: string) => {
+    setParams({
+      order_by: column as "id" | "name" | "type" | "created_at",
+      order_dir:
+        params.order_by === column && params.order_dir === "asc"
+          ? "desc"
+          : "asc",
+      offset: 0,
+    });
+  };
+
+  /*
+    Handle pagination.
+  */
+  const handlePageChange = (page: number) => {
+    const limit = params.limit || 10;
+
+    setParams({
+      offset: (page - 1) * limit,
+    });
+  };
+
   // Table configuration
   const columns: Column<Account>[] = [
     {
       key: "id",
       header: "ID",
+      sortable: true,
       render: (a) => (
         <span className="font-mono text-xs text-muted-foreground">
           {a.id}
@@ -87,6 +135,7 @@ export default function AccountsPage() {
     {
       key: "name",
       header: "Name",
+      sortable: true,
       render: (a) => (
         <span className="font-medium text-foreground">{a.name}</span>
       ),
@@ -94,6 +143,7 @@ export default function AccountsPage() {
     {
       key: "type",
       header: "Type",
+      sortable: true,
       render: (a) => (
         <span className="capitalize text-sm bg-muted px-2 py-0.5 rounded">
           {a.type}
@@ -126,9 +176,35 @@ export default function AccountsPage() {
         actions={<AccountFormDialog onSubmit={handleAdd} />}
       />
 
-      {/* DataTable handles loading state internally */}
-      <DataTable data={data} columns={columns} />
+      {/* Search Input */}
+      <div className="flex items-center justify-between">
+        <input
+          type="text"
+          placeholder="Search accounts..."
+          value={search}
+          onChange={(e) => handleSearch(e.target.value)}
+          className="w-72 px-3 py-2 text-sm border rounded-md bg-background"
+        />
+      </div>
 
+      {/* Data Table */}
+      <DataTable
+        data={data}
+        columns={columns}
+        onSort={handleSort}
+        sortBy={params.order_by}
+        sortDir={params.order_dir}
+      />
+
+      {/* Pagination */}
+      <Pagination
+        total={count}
+        limit={params.limit || 10}
+        offset={params.offset || 0}
+        onChange={handlePageChange}
+      />
+
+      {/* Edit Dialog */}
       <AccountFormDialog
         onSubmit={handleUpdate}
         editData={editItem}
