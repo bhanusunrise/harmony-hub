@@ -33,7 +33,7 @@ export default function DashboardPage() {
 
   // 🔹 LOADING STATE
   if (loading) {
-    return <div className="flex items-center justify-center w-full h-100"><Loader /></div>;
+    return <div className="flex items-center justify-center w-full h-screen"><Loader /></div>;
   }
 
   // 🔹 ERROR STATE
