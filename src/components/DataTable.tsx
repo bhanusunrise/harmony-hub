@@ -22,33 +22,51 @@ interface DataTableProps<T> {
   onRowClick?: (item: T) => void;
 }
 
-export function DataTable<T extends Record<string, any>>({ data, columns, onRowClick }: DataTableProps<T>) {
+export function DataTable<T extends Record<string, any>>({
+  data,
+  columns,
+  onRowClick,
+}: DataTableProps<T>) {
+  const isLoading = data.length === 0;
+
   return (
-    <div className="rounded-lg border bg-card shadow-card overflow-hidden animate-reveal-up" style={{ animationDelay: '100ms' }}>
+    <div
+      className="rounded-lg border bg-card shadow-card overflow-hidden animate-reveal-up"
+      style={{ animationDelay: "100ms" }}
+    >
       <Table>
         <TableHeader>
           <TableRow className="bg-muted/50 hover:bg-muted/50">
-            {columns.map(col => (
+            {columns.map((col) => (
               <TableHead key={col.key} className={col.className}>
                 {col.header}
               </TableHead>
             ))}
           </TableRow>
         </TableHeader>
+
         <TableBody>
-          {data.map((item, i) => (
-            <TableRow
-              key={i}
-              className={onRowClick ? "cursor-pointer" : ""}
-              onClick={() => onRowClick?.(item)}
-            >
-              {columns.map(col => (
-                <TableCell key={col.key} className={col.className}>
-                  {col.render ? col.render(item) : item[col.key]}
-                </TableCell>
-              ))}
+          {isLoading ? (
+            <TableRow>
+              <TableCell colSpan={columns.length} className="text-center py-10">
+                <Loader />
+              </TableCell>
             </TableRow>
-          ))}
+          ) : (
+            data.map((item, i) => (
+              <TableRow
+                key={i}
+                className={onRowClick ? "cursor-pointer" : ""}
+                onClick={() => onRowClick?.(item)}
+              >
+                {columns.map((col) => (
+                  <TableCell key={col.key} className={col.className}>
+                    {col.render ? col.render(item) : item[col.key]}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))
+          )}
         </TableBody>
       </Table>
     </div>
