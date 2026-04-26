@@ -1,6 +1,10 @@
-// Reuse API types (DO NOT redefine shapes)
+/**
+ * Re-export inventory-related types for hook usage.
+ */
 export type {
   Inventory,
   AddInventoryRequest,
   ReduceInventoryRequest,
+  GetInventoryParams,
+  InventoryListResponse,
 } from "@/api/inventory/_types";
