@@ -161,14 +161,14 @@ export default function BillingPage() {
         description="Manage invoices and payments"
       />
 
-      /**
+      {/**
        * Error state.
-       */
+       */}
       {error && <div className="text-red-500">{error}</div>}
 
-      /**
+      {/**
        * Data table with sorting.
-       */
+       */}
       {!error && (
         <DataTable
           data={data}
@@ -179,9 +179,9 @@ export default function BillingPage() {
         />
       )}
 
-      /**
+      {/**
        * Pagination controls.
-       */
+       */}
       {!error && totalPages > 1 && (
         <div className="flex items-center justify-between pt-4">
           <div className="text-sm text-muted-foreground">
@@ -220,9 +220,9 @@ export default function BillingPage() {
         </div>
       )}
 
-      /**
+      {/**
        * Hidden printable bill.
-       */
+       */}
       {selectedSale && (
         <div className="hidden">
           <BillPDF
@@ -237,9 +237,9 @@ export default function BillingPage() {
         </div>
       )}
 
-      /**
+      {/**
        * Preview dialog.
-       */
+       */}
       <BillPreview
         open={previewOpen}
         onOpenChange={setPreviewOpen}
