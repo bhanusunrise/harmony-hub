@@ -8,7 +8,9 @@ import {
   DeleteLocationResponse,
 } from "./_types";
 
-// 🔹 CREATE LOCATION
+/**
+ * Description: Create a new location.
+ */
 export async function createLocationApi(
   data: CreateLocationRequest
 ): Promise<Location> {
@@ -18,15 +20,22 @@ export async function createLocationApi(
   });
 }
 
-// 🔹 FETCH LOCATIONS
+/**
+ * Description: Fetch locations with optional search, sorting, and pagination.
+ * Notes:
+ * - Preserves 0 values using explicit undefined checks.
+ * - Maintains backward compatibility when params are not provided.
+ */
 export async function getLocationsApi(
   params?: FetchLocationsParams
 ): Promise<FetchLocationsResponse> {
   const query = new URLSearchParams();
 
   if (params?.q) query.append("q", params.q);
-  if (params?.limit) query.append("limit", String(params.limit));
-  if (params?.offset) query.append("offset", String(params.offset));
+  if (params?.limit !== undefined)
+    query.append("limit", String(params.limit));
+  if (params?.offset !== undefined)
+    query.append("offset", String(params.offset));
   if (params?.order_by) query.append("order_by", params.order_by);
   if (params?.order_dir) query.append("order_dir", params.order_dir);
 
@@ -36,12 +45,17 @@ export async function getLocationsApi(
   return apiClient<FetchLocationsResponse>(url);
 }
 
-// 🔹 GET SINGLE LOCATION
+/**
+ * Description: Fetch a single location by ID.
+ */
 export async function getLocationByIdApi(id: number): Promise<Location> {
   return apiClient<Location>(`/locations/${id}`);
 }
 
-// 🔹 UPDATE LOCATION
+/**
+ * Description: Update a location.
+ * Notes: Only provided fields will be updated.
+ */
 export async function updateLocationApi(
   id: number,
   data: UpdateLocationRequest
@@ -52,7 +66,11 @@ export async function updateLocationApi(
   });
 }
 
-// 🔹 DELETE LOCATION
+/**
+ * Description: Delete one or multiple locations.
+ * Notes:
+ * - Supports single (id) and bulk (ids[]) deletion.
+ */
 export async function deleteLocationApi(
   payload: { id?: number; ids?: number[] }
 ): Promise<DeleteLocationResponse> {

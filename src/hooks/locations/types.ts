@@ -1,4 +1,8 @@
-// Reuse API types (DO NOT redefine shapes)
+/**
+ * Description: Re-export API types for hook usage.
+ * Notes: Prevents duplication and ensures consistency across layers.
+ */
+
 export type {
   Location,
   CreateLocationRequest,

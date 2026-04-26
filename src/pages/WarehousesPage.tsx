@@ -1,8 +1,18 @@
+/**
+ * Description: Page for managing warehouses (locations).
+ * Notes:
+ * - Supports create, update, delete operations.
+ * - Integrated with search, sorting, and pagination.
+ * - Uses reusable SearchToolbar and Pagination components.
+ */
+
 import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";
 import { WarehouseFormDialog } from "@/components/WarehouseFormDialog";
 import { EditDeleteActions } from "@/components/EditDeleteActions";
+import { Pagination } from "@/components/Pagination";
+import { SearchToolbar } from "@/components/SearchToolBar";
 import { toast } from "sonner";
 
 import { useLocations } from "@/hooks/locations/useLocations";
@@ -13,12 +23,24 @@ import { useDeleteLocation } from "@/hooks/locations/useDeleteLocation";
 import type { Location } from "@/api/locations/_types";
 
 export default function WarehousePage() {
+  /**
+   * Description: Local UI state for editing and search input.
+   */
   const [editWarehouse, setEditWarehouse] = useState<Location | null>(null);
   const [editOpen, setEditOpen] = useState(false);
+  const [search, setSearch] = useState("");
 
-  // 🔹 HOOKS
-  const { data, refetch } = useLocations({
-    limit: 50,
+  /**
+   * Description: Locations data hook with controlled params.
+   */
+  const {
+    data,
+    count,
+    params,
+    setParams,
+    refetch,
+  } = useLocations({
+    limit: 10,
     offset: 0,
     order_by: "id",
     order_dir: "desc",
@@ -28,7 +50,9 @@ export default function WarehousePage() {
   const { updateLocation } = useUpdateLocation();
   const { deleteLocation } = useDeleteLocation();
 
-  // 🔹 CREATE
+  /**
+   * Description: Create a new warehouse.
+   */
   const handleAdd = async (
     warehouse: Omit<Location, "id" | "created_at">
   ) => {
@@ -41,7 +65,9 @@ export default function WarehousePage() {
     }
   };
 
-  // 🔹 UPDATE
+  /**
+   * Description: Update an existing warehouse.
+   */
   const handleUpdate = async (
     warehouse: Omit<Location, "id" | "created_at">
   ) => {
@@ -58,7 +84,9 @@ export default function WarehousePage() {
     }
   };
 
-  // 🔹 DELETE
+  /**
+   * Description: Delete a warehouse by ID.
+   */
   const handleDelete = async (id: number) => {
     try {
       await deleteLocation({ id });
@@ -69,11 +97,55 @@ export default function WarehousePage() {
     }
   };
 
-  // 🔹 TABLE COLUMNS
+  /**
+   * Description: Handle search input.
+   * Notes: Resets pagination when searching.
+   */
+  const handleSearch = (value: string) => {
+    setSearch(value);
+    setParams((prev) => ({
+      ...prev,
+      q: value,
+      offset: 0,
+    }));
+  };
+
+  /**
+   * Description: Handle column sorting.
+   * Notes: Toggles sort direction when same column is clicked.
+   */
+  const handleSort = (column: string) => {
+    setParams((prev) => ({
+      ...prev,
+      order_by: column as "id" | "name" | "created_at",
+      order_dir:
+        prev.order_by === column && prev.order_dir === "asc"
+          ? "desc"
+          : "asc",
+      offset: 0,
+    }));
+  };
+
+  /**
+   * Description: Handle pagination changes.
+   */
+  const handlePageChange = (page: number) => {
+    const limit = params.limit || 10;
+
+    setParams((prev) => ({
+      ...prev,
+      offset: (page - 1) * limit,
+    }));
+  };
+
+  /**
+   * Description: Table column configuration.
+   */
   const columns: Column<Location>[] = [
     {
       key: "id",
       header: "ID",
+      sortable: true,
       render: (w) => (
         <span className="font-mono text-xs text-muted-foreground">
           {w.id}
@@ -83,6 +155,7 @@ export default function WarehousePage() {
     {
       key: "name",
       header: "Warehouse Name",
+      sortable: true,
       render: (w) => (
         <span className="font-medium">{w.name}</span>
       ),
@@ -118,11 +191,34 @@ export default function WarehousePage() {
       <PageHeader
         title="Warehouses"
         description="Manage storage locations / warehouses"
+        center={
+          <SearchToolbar
+            value={search}
+            onChange={handleSearch}
+            placeholder="Search warehouses..."
+          />
+        }
         actions={<WarehouseFormDialog onSubmit={handleAdd} />}
       />
 
-      <DataTable data={data} columns={columns} />
+      {/* Data Table */}
+      <DataTable
+        data={data}
+        columns={columns}
+        onSort={handleSort}
+        sortBy={params.order_by}
+        sortDir={params.order_dir}
+      />
 
+      {/* Pagination */}
+      <Pagination
+        total={count}
+        limit={params.limit || 10}
+        offset={params.offset || 0}
+        onChange={handlePageChange}
+      />
+
+      {/* Edit Dialog */}
       <WarehouseFormDialog
         onSubmit={handleUpdate}
         editData={editWarehouse}
