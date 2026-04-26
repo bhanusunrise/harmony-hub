@@ -183,14 +183,14 @@ export default function BillingPage() {
         }
       />
 
-      /**
+      {/**
        * Error state.
-       */
+       */}
       {error && <div className="text-red-500">{error}</div>}
 
-      /**
+      {/**
        * Data table with sorting.
-       */
+       */}
       {!error && (
         <DataTable
           data={data}
@@ -201,9 +201,9 @@ export default function BillingPage() {
         />
       )}
 
-      /**
+      {/**
        * Pagination component.
-       */
+       */}
       <Pagination
         total={count}
         limit={params.limit || 10}
@@ -211,9 +211,9 @@ export default function BillingPage() {
         onChange={handlePageChange}
       />
 
-      /**
+      {/**
        * Hidden printable bill.
-       */
+       */}
       {selectedSale && (
         <div className="hidden">
           <BillPDF
@@ -228,9 +228,9 @@ export default function BillingPage() {
         </div>
       )}
 
-      /**
+      {/**
        * Preview dialog.
-       */
+       */}
       <BillPreview
         open={previewOpen}
         onOpenChange={setPreviewOpen}
