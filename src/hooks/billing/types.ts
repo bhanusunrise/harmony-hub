@@ -1,4 +1,4 @@
-// ✅ Reuse API types (DO NOT redefine)
+// Reuse API types without redefining them
 export type {
   Sale,
   SaleItem,

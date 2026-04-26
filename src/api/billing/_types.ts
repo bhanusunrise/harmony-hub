@@ -1,15 +1,22 @@
-// 🔹 STOCK BATCH (nested)
+/**
+ * Represents a basic item within a stock batch.
+ */
 export interface StockBatchItem {
   id: number;
   name: string;
 }
 
+/**
+ * Represents stock batch details associated with a sale item.
+ */
 export interface StockBatch {
   selling_price: number;
   items?: StockBatchItem;
 }
 
-// 🔹 SALE ITEM
+/**
+ * Represents a single sale item.
+ */
 export interface SaleItem {
   id: number;
   stock_batch_id: number;
@@ -18,7 +25,9 @@ export interface SaleItem {
   stock_batches?: StockBatch;
 }
 
-// 🔹 SALE MODEL
+/**
+ * Represents a sale record.
+ */
 export interface Sale {
   id: number;
   created_at: string;
@@ -30,7 +39,9 @@ export interface Sale {
   sale_items?: SaleItem[];
 }
 
-// 🔹 TRANSACTION MODEL (🔥 NEW)
+/**
+ * Represents a transaction associated with a sale.
+ */
 export interface SaleTransaction {
   id: number;
   amount: number;
@@ -44,23 +55,30 @@ export interface SaleTransaction {
   };
 }
 
-// 🔹 CREATE REQUEST (🔥 UPDATED)
+/**
+ * Represents a single item in the create sale request.
+ */
 export interface CreateSaleItemRequest {
   stock_batch_id: number;
   quantity: number;
 }
 
+/**
+ * Represents the payload required to create a sale.
+ */
 export interface CreateSaleRequest {
   customer_name?: string;
   user_id?: number;
   discount?: number;
 
-  account_id?: number; // 🔥 REQUIRED FOR PAYMENT
+  account_id?: number;
 
   items: CreateSaleItemRequest[];
 }
 
-// 🔹 CREATE RESPONSE (🔥 UPDATED)
+/**
+ * Represents the response returned after creating a sale.
+ */
 export interface CreateSaleResponse {
   success: boolean;
   sale: Sale;
@@ -71,12 +89,18 @@ export interface CreateSaleResponse {
   };
 }
 
-// 🔹 FETCH RESPONSE
+/**
+ * Represents the response for fetching sales.
+ * Includes total count for pagination support.
+ */
 export interface FetchSalesResponse {
   data: Sale[];
+  count?: number;
 }
 
-// 🔹 DELETE RESPONSE
+/**
+ * Represents the response returned after deleting a sale.
+ */
 export interface DeleteSaleResponse {
   message: string;
 }
