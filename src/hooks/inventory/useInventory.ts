@@ -32,7 +32,6 @@ export function useInventory() {
 
   /**
    * Stores query parameters for search, sorting, and pagination.
-   * Default values ensure backward-compatible behavior.
    */
   const [params, setParams] = useState<GetInventoryParams>({
     limit: 10,
@@ -69,7 +68,6 @@ export function useInventory() {
 
   /**
    * Update query parameters while preserving existing values.
-   * Useful for search, sorting, and pagination updates.
    */
   const updateParams = (newParams: Partial<GetInventoryParams>) => {
     setParams((prev) => ({
@@ -95,15 +93,8 @@ export function useInventory() {
     loading,
     error,
 
-    /**
-     * Expose current query parameters and updater.
-     */
     params,
     setParams: updateParams,
-
-    /**
-     * Dedicated helper for search interactions.
-     */
     setSearch,
   };
 }

@@ -1,5 +1,5 @@
 /**
- * Represents a single inventory record.
+ * Represents a single inventory record returned from the backend view.
  */
 export interface Inventory {
   id: number;
@@ -9,17 +9,10 @@ export interface Inventory {
   created_at: string;
 
   /**
-   * Optional relational data returned by the backend.
-   * These fields are included when using the list endpoint.
+   * Flattened fields from SQL view for easier usage and searching.
    */
-  items?: {
-    id: number;
-    name: string;
-  };
-  locations?: {
-    id: number;
-    name: string;
-  };
+  item_name?: string;
+  location_name?: string;
 }
 
 /**

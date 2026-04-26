@@ -32,7 +32,6 @@ export default function InventoryPage() {
 
   /**
    * Handle search input change.
-   * Updates local state and triggers backend search.
    */
   const handleSearch = (value: string) => {
     setSearchInput(value);
@@ -44,8 +43,8 @@ export default function InventoryPage() {
    */
   const mappedData = data.map((i) => ({
     ...i,
-    name: i.items?.name ?? `Item #${i.item_id}`,
-    location: i.locations?.name ?? `Location #${i.location_id}`,
+    name: i.item_name ?? `Item #${i.item_id}`,
+    location: i.location_name ?? `Location #${i.location_id}`,
     status:
       i.quantity === 0
         ? "out-of-stock"
@@ -153,9 +152,6 @@ export default function InventoryPage() {
       <PageHeader
         title="Inventory"
         description="Track stock per location"
-        /**
-         * Centered search toolbar.
-         */
         center={
           <SearchToolbar
             value={search}
