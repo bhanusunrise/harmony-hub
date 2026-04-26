@@ -29,7 +29,7 @@ export default function BillingPage() {
     params,
     setParams,
   } = useSales({
-    limit: 10,
+    limit: 5,
     offset: 0,
   });
 
