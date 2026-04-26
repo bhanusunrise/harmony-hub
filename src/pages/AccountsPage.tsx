@@ -184,17 +184,6 @@ export default function AccountsPage() {
         actions={<AccountFormDialog onSubmit={handleAdd} />}
       />
 
-      {/* Search Input */}
-      <div className="flex items-center justify-between">
-        <input
-          type="text"
-          placeholder="Search accounts..."
-          value={search}
-          onChange={(e) => handleSearch(e.target.value)}
-          className="w-72 px-3 py-2 text-sm border rounded-md bg-background"
-        />
-      </div>
-
       {/* Data Table */}
       <DataTable
         data={data}
