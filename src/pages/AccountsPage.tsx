@@ -18,6 +18,7 @@ import { useUpdateAccount } from "@/hooks/accounts/useUpdateAccount";
 import { useDeleteAccount } from "@/hooks/accounts/useDeleteAccount";
 
 import type { Account } from "@/api/accounts/_types";
+import { SearchToolbar } from "@/components/SearchToolBar";
 
 export default function AccountsPage() {
   // State
@@ -173,6 +174,13 @@ export default function AccountsPage() {
       <PageHeader
         title="Accounts"
         description="Manage cash, bank and wallet accounts"
+        center={
+          <SearchToolbar
+            value={search}
+            onChange={handleSearch}
+            placeholder="Search accounts..."
+          />
+        }
         actions={<AccountFormDialog onSubmit={handleAdd} />}
       />
 
