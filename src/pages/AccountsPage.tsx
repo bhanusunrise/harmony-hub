@@ -1,107 +1,80 @@
 /**
- * AccountsPage
- * Page for managing accounts including create, update, delete, and listing.
- * Extended with search, sorting, and pagination support.
+ * BillingPage
+ * Displays sales invoices with preview, printing,
+ * search, sorting, and pagination support.
  */
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";
-import { AccountFormDialog } from "@/components/AccountFormDialog";
-import { EditDeleteActions } from "@/components/EditDeleteActions";
-import { Pagination } from "@/components/Pagination";
-import { toast } from "sonner";
+import { StatusBadge } from "@/components/StatusBadge";
+import { useSales } from "@/hooks/billing/useSales";
+import { Sale } from "@/hooks/billing/types";
 
-import { useAccounts } from "@/hooks/accounts/useAccounts";
-import { useCreateAccount } from "@/hooks/accounts/useCreateAccount";
-import { useUpdateAccount } from "@/hooks/accounts/useUpdateAccount";
-import { useDeleteAccount } from "@/hooks/accounts/useDeleteAccount";
-
-import type { Account } from "@/api/accounts/_types";
+import BillPreview from "@/components/BillPreview";
+import BillPDF from "@/components/BillPDF";
+import { Eye } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { SearchToolbar } from "@/components/SearchToolBar";
+import { Pagination } from "@/components/Pagination";
 
-export default function AccountsPage() {
-  // State
-  const [editItem, setEditItem] = useState<Account | null>(null);
-  const [editOpen, setEditOpen] = useState(false);
+export default function BillingPage() {
+  /**
+   * Local search state (controlled input).
+   */
   const [search, setSearch] = useState("");
 
-  // Data fetching (now controlled)
+  /**
+   * Sales hook with query params.
+   */
   const {
     data,
     count,
     params,
     setParams,
-    refetch,
-  } = useAccounts({
+    error,
+  } = useSales({
     limit: 10,
     offset: 0,
-    order_by: "id",
+    order_by: "created_at",
     order_dir: "desc",
   });
 
-  const { createAccount } = useCreateAccount();
-  const { updateAccount } = useUpdateAccount();
-  const { deleteAccount } = useDeleteAccount();
+  /**
+   * Preview state.
+   */
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [selectedSale, setSelectedSale] = useState<Sale | null>(null);
 
-  // Handlers
+  const printRef = useRef<HTMLDivElement>(null);
 
-  // Create account
-  const handleAdd = async (account: Omit<Account, "id" | "created_at">) => {
-    try {
-      await createAccount(account);
-      toast.success("Account created");
-      refetch();
-    } catch {
-      toast.error("Failed to create account");
-    }
+  /**
+   * Open preview dialog.
+   */
+  const handlePreview = (sale: Sale) => {
+    setSelectedSale(sale);
+    setPreviewOpen(true);
   };
 
-  // Update account
-  const handleUpdate = async (account: Omit<Account, "id" | "created_at">) => {
-    if (!editItem) return;
-
-    try {
-      await updateAccount(editItem.id, account);
-      toast.success("Account updated");
-      setEditOpen(false);
-      setEditItem(null);
-      refetch();
-    } catch {
-      toast.error("Failed to update account");
-    }
-  };
-
-  // Delete account
-  const handleDelete = async (id: number) => {
-    try {
-      await deleteAccount({ id });
-      toast.success("Account deleted");
-      refetch();
-    } catch {
-      toast.error("Failed to delete account");
-    }
-  };
-
-  /*
-    Handle search input.
-    Resets pagination when searching.
-  */
+  /**
+   * Handle search input.
+   * Resets pagination when searching.
+   */
   const handleSearch = (value: string) => {
     setSearch(value);
+
     setParams({
       q: value,
       offset: 0,
     });
   };
 
-  /*
-    Handle sorting.
-    Toggles direction when same column is clicked.
-  */
+  /**
+   * Handle sorting logic.
+   */
   const handleSort = (column: string) => {
     setParams({
-      order_by: column as "id" | "name" | "type" | "created_at",
+      order_by: column,
       order_dir:
         params.order_by === column && params.order_dir === "asc"
           ? "desc"
@@ -110,9 +83,9 @@ export default function AccountsPage() {
     });
   };
 
-  /*
-    Handle pagination.
-  */
+  /**
+   * Handle pagination change.
+   */
   const handlePageChange = (page: number) => {
     const limit = params.limit || 10;
 
@@ -121,79 +94,116 @@ export default function AccountsPage() {
     });
   };
 
-  // Table configuration
-  const columns: Column<Account>[] = [
+  /**
+   * Convert sale items into BillPDF format.
+   */
+  const mapSaleToCart = (sale: Sale) => {
+    return (
+      sale.sale_items?.map((item) => ({
+        itemId: String(item.stock_batch_id),
+        name: item.stock_batches?.items?.name || "Unknown Item",
+        unitPrice: item.stock_batches?.selling_price || 0,
+        quantity: item.quantity,
+        sku: "-",
+        unitName: "",
+      })) || []
+    );
+  };
+
+  /**
+   * Table column configuration.
+   */
+  const columns: Column<Sale>[] = [
     {
       key: "id",
-      header: "ID",
+      header: "Invoice",
       sortable: true,
-      render: (a) => (
-        <span className="font-mono text-xs text-muted-foreground">
-          {a.id}
-        </span>
-      ),
+      render: (s) => <span className="font-medium">INV-{s.id}</span>,
     },
     {
-      key: "name",
-      header: "Name",
+      key: "customer_name",
+      header: "Customer",
       sortable: true,
-      render: (a) => (
-        <span className="font-medium text-foreground">{a.name}</span>
-      ),
+      render: (s) => s.customer_name || "Walk-in",
     },
     {
-      key: "type",
-      header: "Type",
+      key: "sale_items",
+      header: "Items",
+      className: "text-right",
+      render: (s) => s.sale_items?.length || 0,
+    },
+    {
+      key: "final_amount",
+      header: "Amount",
+      className: "text-right",
       sortable: true,
-      render: (a) => (
-        <span className="capitalize text-sm bg-muted px-2 py-0.5 rounded">
-          {a.type}
-        </span>
-      ),
+      render: (s) => `LKR ${s.final_amount.toLocaleString()}`,
+    },
+    {
+      key: "created_at",
+      header: "Date",
+      sortable: true,
+      render: (s) =>
+        new Date(s.created_at).toLocaleDateString(),
+    },
+    {
+      key: "status",
+      header: "Status",
+      render: () => <StatusBadge status="paid" />,
     },
     {
       key: "actions",
       header: "",
-      className: "w-24",
-      render: (a) => (
-        <EditDeleteActions
-          itemLabel="account"
-          onEdit={() => {
-            setEditItem(a);
-            setEditOpen(true);
-          }}
-          onDelete={() => handleDelete(a.id)}
-        />
+      render: (s) => (
+        <div className="flex gap-2">
+          <Button
+            onClick={() => handlePreview(s)}
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8"
+          >
+            <Eye className="h-3.5 w-3.5 text-muted-foreground" />
+          </Button>
+        </div>
       ),
     },
   ];
 
-  // UI Sections
   return (
     <div className="space-y-6 max-w-7xl">
       <PageHeader
-        title="Accounts"
-        description="Manage cash, bank and wallet accounts"
+        title="Billing"
+        description="Manage invoices and payments"
         center={
           <SearchToolbar
             value={search}
             onChange={handleSearch}
-            placeholder="Search accounts..."
+            placeholder="Search invoices..."
           />
         }
-        actions={<AccountFormDialog onSubmit={handleAdd} />}
       />
 
-      {/* Data Table */}
-      <DataTable
-        data={data}
-        columns={columns}
-        onSort={handleSort}
-        sortBy={params.order_by}
-        sortDir={params.order_dir}
-      />
+      /**
+       * Error state.
+       */
+      {error && <div className="text-red-500">{error}</div>}
 
-      {/* Pagination */}
+      /**
+       * Data table with sorting.
+       */
+      {!error && (
+        <DataTable
+          data={data}
+          columns={columns}
+          onSort={handleSort}
+          sortBy={params.order_by}
+          sortDir={params.order_dir}
+        />
+      )}
+
+      /**
+       * Pagination component.
+       */
       <Pagination
         total={count}
         limit={params.limit || 10}
@@ -201,14 +211,42 @@ export default function AccountsPage() {
         onChange={handlePageChange}
       />
 
-      {/* Edit Dialog */}
-      <AccountFormDialog
-        onSubmit={handleUpdate}
-        editData={editItem}
-        open={editOpen}
-        onOpenChange={setEditOpen}
-        triggerButton={false}
-      />
+      /**
+       * Hidden printable bill.
+       */
+      {selectedSale && (
+        <div className="hidden">
+          <BillPDF
+            cart={mapSaleToCart(selectedSale)}
+            customer={selectedSale.customer_name || ""}
+            subtotal={selectedSale.total_amount}
+            discount={selectedSale.discount}
+            grandTotal={selectedSale.final_amount}
+            date={selectedSale.created_at}
+            printRef={printRef}
+          />
+        </div>
+      )}
+
+      /**
+       * Preview dialog.
+       */
+      <BillPreview
+        open={previewOpen}
+        onOpenChange={setPreviewOpen}
+        printRef={printRef}
+      >
+        {selectedSale && (
+          <BillPDF
+            cart={mapSaleToCart(selectedSale)}
+            customer={selectedSale.customer_name || ""}
+            subtotal={selectedSale.total_amount}
+            discount={selectedSale.discount}
+            grandTotal={selectedSale.final_amount}
+            date={selectedSale.created_at}
+          />
+        )}
+      </BillPreview>
     </div>
   );
 }

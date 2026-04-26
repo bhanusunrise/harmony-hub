@@ -1,7 +1,7 @@
 /**
  * BillingPage
  * Displays sales invoices with preview, printing,
- * sorting, and pagination support.
+ * search, sorting, and pagination support.
  */
 
 import { useState, useRef } from "react";
@@ -29,7 +29,7 @@ export default function BillingPage() {
     params,
     setParams,
   } = useSales({
-    limit: 5,
+    limit: 10,
     offset: 0,
   });
 
@@ -42,6 +42,45 @@ export default function BillingPage() {
   const [selectedSale, setSelectedSale] = useState<Sale | null>(null);
 
   const printRef = useRef<HTMLDivElement>(null);
+
+  /**
+   * Handle search input.
+   * Resets pagination when searching.
+   */
+  const handleSearch = (value: string) => {
+    setParams({
+      q: value || undefined,
+      offset: 0,
+    });
+  };
+
+  /**
+   * Handle sorting logic.
+   */
+  const handleSort = (column: string) => {
+    if (params.order_by === column) {
+      setParams({
+        order_dir: params.order_dir === "asc" ? "desc" : "asc",
+      });
+    } else {
+      setParams({
+        order_by: column,
+        order_dir: "asc",
+      });
+    }
+  };
+
+  /**
+   * Handle pagination.
+   */
+  const currentPage = Math.floor((params.offset || 0) / (params.limit || 10));
+  const totalPages = Math.ceil(count / (params.limit || 10));
+
+  const handlePageChange = (page: number) => {
+    setParams({
+      offset: page * (params.limit || 10),
+    });
+  };
 
   /**
    * Open preview dialog.
@@ -68,35 +107,7 @@ export default function BillingPage() {
   };
 
   /**
-   * Handle sorting logic.
-   */
-  const handleSort = (column: string) => {
-    if (params.order_by === column) {
-      setParams({
-        order_dir: params.order_dir === "asc" ? "desc" : "asc",
-      });
-    } else {
-      setParams({
-        order_by: column,
-        order_dir: "asc",
-      });
-    }
-  };
-
-  /**
-   * Handle page change.
-   */
-  const currentPage = Math.floor((params.offset || 0) / (params.limit || 10));
-  const totalPages = Math.ceil(count / (params.limit || 10));
-
-  const handlePageChange = (page: number) => {
-    setParams({
-      offset: page * (params.limit || 10),
-    });
-  };
-
-  /**
-   * Table columns.
+   * Table columns configuration.
    */
   const columns: Column<Sale>[] = [
     {
@@ -159,16 +170,17 @@ export default function BillingPage() {
       <PageHeader
         title="Billing"
         description="Manage invoices and payments"
+        onSearch={handleSearch} // 🔥 Search integration
       />
 
-      {/**
-       * Error state.
-       */}
+      /**
+       * Error state display.
+       */
       {error && <div className="text-red-500">{error}</div>}
 
-      {/**
+      /**
        * Data table with sorting.
-       */}
+       */
       {!error && (
         <DataTable
           data={data}
@@ -179,9 +191,9 @@ export default function BillingPage() {
         />
       )}
 
-      {/**
+      /**
        * Pagination controls.
-       */}
+       */
       {!error && totalPages > 1 && (
         <div className="flex items-center justify-between pt-4">
           <div className="text-sm text-muted-foreground">
@@ -220,9 +232,9 @@ export default function BillingPage() {
         </div>
       )}
 
-      {/**
-       * Hidden printable bill.
-       */}
+      /**
+       * Hidden printable content.
+       */
       {selectedSale && (
         <div className="hidden">
           <BillPDF
@@ -237,9 +249,9 @@ export default function BillingPage() {
         </div>
       )}
 
-      {/**
+      /**
        * Preview dialog.
-       */}
+       */
       <BillPreview
         open={previewOpen}
         onOpenChange={setPreviewOpen}
