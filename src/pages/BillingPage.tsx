@@ -8,7 +8,6 @@ import { useState, useRef } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";
 import { StatusBadge } from "@/components/StatusBadge";
-import { useToast } from "@/hooks/use-toast";
 import { useSales } from "@/hooks/billing/useSales";
 import { Sale } from "@/hooks/billing/types";
 
@@ -16,24 +15,30 @@ import BillPreview from "@/components/BillPreview";
 import BillPDF from "@/components/BillPDF";
 import { Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SearchToolbar } from "@/components/SearchToolBar";
+import { Pagination } from "@/components/Pagination";
 
 export default function BillingPage() {
   /**
-   * Sales hook with query state.
+   * Local search state (controlled input).
+   */
+  const [search, setSearch] = useState("");
+
+  /**
+   * Sales hook with query params.
    */
   const {
     data,
     count,
-    loading,
-    error,
     params,
     setParams,
+    error,
   } = useSales({
     limit: 10,
     offset: 0,
+    order_by: "created_at",
+    order_dir: "desc",
   });
-
-  const { toast } = useToast();
 
   /**
    * Preview state.
@@ -44,12 +49,22 @@ export default function BillingPage() {
   const printRef = useRef<HTMLDivElement>(null);
 
   /**
+   * Open preview dialog.
+   */
+  const handlePreview = (sale: Sale) => {
+    setSelectedSale(sale);
+    setPreviewOpen(true);
+  };
+
+  /**
    * Handle search input.
    * Resets pagination when searching.
    */
   const handleSearch = (value: string) => {
+    setSearch(value);
+
     setParams({
-      q: value || undefined,
+      q: value,
       offset: 0,
     });
   };
@@ -58,36 +73,25 @@ export default function BillingPage() {
    * Handle sorting logic.
    */
   const handleSort = (column: string) => {
-    if (params.order_by === column) {
-      setParams({
-        order_dir: params.order_dir === "asc" ? "desc" : "asc",
-      });
-    } else {
-      setParams({
-        order_by: column,
-        order_dir: "asc",
-      });
-    }
-  };
-
-  /**
-   * Handle pagination.
-   */
-  const currentPage = Math.floor((params.offset || 0) / (params.limit || 10));
-  const totalPages = Math.ceil(count / (params.limit || 10));
-
-  const handlePageChange = (page: number) => {
     setParams({
-      offset: page * (params.limit || 10),
+      order_by: column,
+      order_dir:
+        params.order_by === column && params.order_dir === "asc"
+          ? "desc"
+          : "asc",
+      offset: 0,
     });
   };
 
   /**
-   * Open preview dialog.
+   * Handle pagination change.
    */
-  const handlePreview = (sale: Sale) => {
-    setSelectedSale(sale);
-    setPreviewOpen(true);
+  const handlePageChange = (page: number) => {
+    const limit = params.limit || 10;
+
+    setParams({
+      offset: (page - 1) * limit,
+    });
   };
 
   /**
@@ -107,7 +111,7 @@ export default function BillingPage() {
   };
 
   /**
-   * Table columns configuration.
+   * Table column configuration.
    */
   const columns: Column<Sale>[] = [
     {
@@ -170,11 +174,17 @@ export default function BillingPage() {
       <PageHeader
         title="Billing"
         description="Manage invoices and payments"
-        onSearch={handleSearch} // 🔥 Search integration
+        center={
+          <SearchToolbar
+            value={search}
+            onChange={handleSearch}
+            placeholder="Search invoices..."
+          />
+        }
       />
 
       /**
-       * Error state display.
+       * Error state.
        */
       {error && <div className="text-red-500">{error}</div>}
 
@@ -192,48 +202,17 @@ export default function BillingPage() {
       )}
 
       /**
-       * Pagination controls.
+       * Pagination component.
        */
-      {!error && totalPages > 1 && (
-        <div className="flex items-center justify-between pt-4">
-          <div className="text-sm text-muted-foreground">
-            Showing{" "}
-            {params.offset! + 1} to{" "}
-            {Math.min(
-              params.offset! + (params.limit || 10),
-              count
-            )}{" "}
-            of {count} results
-          </div>
-
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={currentPage === 0}
-              onClick={() => handlePageChange(currentPage - 1)}
-            >
-              Previous
-            </Button>
-
-            <div className="flex items-center px-3 text-sm">
-              {currentPage + 1} / {totalPages}
-            </div>
-
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={currentPage >= totalPages - 1}
-              onClick={() => handlePageChange(currentPage + 1)}
-            >
-              Next
-            </Button>
-          </div>
-        </div>
-      )}
+      <Pagination
+        total={count}
+        limit={params.limit || 10}
+        offset={params.offset || 0}
+        onChange={handlePageChange}
+      />
 
       /**
-       * Hidden printable content.
+       * Hidden printable bill.
        */
       {selectedSale && (
         <div className="hidden">
