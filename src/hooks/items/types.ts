@@ -1,4 +1,4 @@
-// Reuse API types (DO NOT redefine shapes)
+// Description: Re-export API types to maintain a single source of truth.
 export type {
   Item,
   CreateItemRequest,
@@ -8,6 +8,7 @@ export type {
   DeleteItemResponse,
 } from "@/api/items/_types";
 
+// Description: Cart item structure used in billing or POS workflows.
 export interface CartItem {
   itemId: string;
   name: string;

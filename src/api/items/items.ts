@@ -8,7 +8,9 @@ import {
   DeleteItemResponse,
 } from "./_types";
 
-// 🔹 CREATE ITEM
+/**
+ * Description: Create a new item.
+ */
 export async function createItemApi(
   data: CreateItemRequest
 ): Promise<Item[]> {
@@ -18,18 +20,32 @@ export async function createItemApi(
   });
 }
 
-// 🔹 FETCH ITEMS
+/**
+ * Description: Fetch items with optional search, sorting, and pagination.
+ * Notes:
+ * - Preserves valid falsy values like 0.
+ * - Fully compatible with backend query handling.
+ */
 export async function getItemsApi(
   params?: FetchItemsParams
 ): Promise<FetchItemsResponse> {
   const query = new URLSearchParams();
 
   if (params?.q) query.append("q", params.q);
-  if (params?.barcode) query.append("barcode", params.barcode); // ✅ NEW
-  if (params?.limit) query.append("limit", String(params.limit));
-  if (params?.offset) query.append("offset", String(params.offset));
-  if (params?.order_by) query.append("order_by", params.order_by);
-  if (params?.order_dir) query.append("order_dir", params.order_dir);
+  if (params?.barcode) query.append("barcode", params.barcode);
+
+  // Important: allow 0 values
+  if (params?.limit !== undefined)
+    query.append("limit", String(params.limit));
+
+  if (params?.offset !== undefined)
+    query.append("offset", String(params.offset));
+
+  if (params?.order_by)
+    query.append("order_by", params.order_by);
+
+  if (params?.order_dir)
+    query.append("order_dir", params.order_dir);
 
   const queryString = query.toString();
   const url = queryString ? `/items?${queryString}` : "/items";
@@ -37,19 +53,26 @@ export async function getItemsApi(
   return apiClient<FetchItemsResponse>(url);
 }
 
-// 🔹 GET SINGLE ITEM
+/**
+ * Description: Fetch a single item by ID.
+ */
 export async function getItemByIdApi(id: number): Promise<Item> {
   return apiClient<Item>(`/items/${id}`);
 }
 
-// 🔥 GET ITEM BY BARCODE (NEW - scanner ready)
+/**
+ * Description: Fetch item by barcode.
+ * Notes: Used for scanner-based workflows.
+ */
 export async function getItemByBarcodeApi(
   barcode: string
 ): Promise<Item> {
   return apiClient<Item>(`/items/barcode/${barcode}`);
 }
 
-// 🔹 UPDATE ITEM
+/**
+ * Description: Update an item.
+ */
 export async function updateItemApi(
   id: number,
   data: UpdateItemRequest
@@ -60,7 +83,9 @@ export async function updateItemApi(
   });
 }
 
-// 🔹 DELETE ITEM
+/**
+ * Description: Delete one or multiple items.
+ */
 export async function deleteItemApi(
   payload: { id?: number; ids?: number[] }
 ): Promise<DeleteItemResponse> {
