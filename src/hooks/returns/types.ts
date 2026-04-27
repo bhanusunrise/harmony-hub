@@ -8,6 +8,7 @@ export type {
   FetchReturnItemsResponse,
   ApproveReturnResponse,
   DeleteReturnResponse,
-  ReturnTransaction, // 🔥 NEW
-  FetchReturnTransactionsResponse, // 🔥 NEW
+  ReturnTransaction, 
+  FetchReturnTransactionsResponse, 
+  FetchReturnsParams, 
 } from "@/api/returns/_types";

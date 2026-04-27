@@ -1,4 +1,4 @@
-// 🔹 RETURN ITEM
+// Represents a single return item with optional relational data
 export interface ReturnItem {
   id: number;
   return_id: number;
@@ -9,16 +9,18 @@ export interface ReturnItem {
   sale_item_id?: number;
   reason?: string;
 
-  // relations
+  // Related item details
   items?: {
     name: string;
   };
+
+  // Related stock batch details
   stock_batches?: {
     selling_price: number;
   };
 }
 
-// 🔹 RETURN MODEL
+// Represents a return record with optional relational user data
 export interface Return {
   id: number;
   created_at: string;
@@ -30,18 +32,23 @@ export interface Return {
   status?: "pending" | "approved";
   reason?: string;
 
+  // Related user details
   users?: {
     name: string;
   };
+
+  // From SQL view
+  user_name?: string;
 }
 
-// 🔥 RETURN TRANSACTION
+// Represents a transaction created for a return
 export interface ReturnTransaction {
   id: number;
   amount: number;
   created_at: string;
   from_account_id?: number;
 
+  // Related account details
   accounts?: {
     id: number;
     name: string;
@@ -49,7 +56,7 @@ export interface ReturnTransaction {
   };
 }
 
-// 🔹 CREATE RETURN ITEM
+// Request payload for creating a return item
 export interface CreateReturnItemRequest {
   item_id: number;
   stock_batch_id: number;
@@ -59,7 +66,7 @@ export interface CreateReturnItemRequest {
   reason?: string;
 }
 
-// 🔹 CREATE RETURN
+// Request payload for creating a return
 export interface CreateReturnRequest {
   reference_type?: string;
   reference_id?: number;
@@ -67,12 +74,13 @@ export interface CreateReturnRequest {
   user_id?: number;
   reason?: string;
 
-  account_id?: number; // 🔥 IMPORTANT (refund source)
+  // Account used for refund transaction
+  account_id?: number;
 
   items: CreateReturnItemRequest[];
 }
 
-// 🔹 CREATE RESPONSE
+// Response returned after creating a return
 export interface CreateReturnResponse {
   success: boolean;
   return_id: number;
@@ -80,21 +88,33 @@ export interface CreateReturnResponse {
   status: "pending" | "approved";
 }
 
-// 🔥 APPROVE RESPONSE
+// Response returned after approving a return
 export interface ApproveReturnResponse {
   message: string;
 }
 
-// 🔥 DELETE RESPONSE
+// Response returned after deleting a return
 export interface DeleteReturnResponse {
   message: string;
 }
 
-// 🔹 FETCH RETURNS RESPONSE
-export type FetchReturnsResponse = Return[];
+// Standard paginated response for returns
+export interface FetchReturnsResponse {
+  count: number;
+  data: Return[];
+}
 
-// 🔹 FETCH RETURN ITEMS RESPONSE
+// Response for fetching return items
 export type FetchReturnItemsResponse = ReturnItem[];
 
-// 🔥 FETCH RETURN TRANSACTIONS RESPONSE
+// Response for fetching return transactions
 export type FetchReturnTransactionsResponse = ReturnTransaction[];
+
+// Query parameters for fetching returns
+export interface FetchReturnsParams {
+  q?: string;
+  limit?: number;
+  offset?: number;
+  order_by?: string;
+  order_dir?: "asc" | "desc";
+}

@@ -1,9 +1,18 @@
+/**
+ * ReturnsPage
+ * Page for managing product returns including create, approve, delete, and listing.
+ * Extended with search, sorting, and pagination support.
+ */
+
+import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";
 import { StatusBadge } from "@/components/StatusBadge";
 import { AddReturnDialog } from "@/components/AddReturnDialog";
 import { EditDeleteActions } from "@/components/EditDeleteActions";
 import { Button } from "@/components/ui/button";
+import { Pagination } from "@/components/Pagination";
+import { SearchToolbar } from "@/components/SearchToolBar";
 import { toast } from "sonner";
 
 import { useReturns } from "@/hooks/returns/useReturns";
@@ -23,12 +32,23 @@ const currentUser = {
 export default function ReturnsPage() {
   const isAdmin = currentUser.role === "admin";
 
-  const { data, refetch } = useReturns();
+  // Local UI state
+  const [search, setSearch] = useState("");
+
+  // Data fetching with controlled params
+  const {
+    data,
+    count,
+    params,
+    setParams,
+    refetch,
+  } = useReturns();
+
   const { createReturn } = useCreateReturn();
   const { approveReturn } = useApproveReturn();
   const { deleteReturn } = useDeleteReturn();
 
-  // 🔹 CREATE
+  // Create return
   const handleAdd = async (payload: any) => {
     try {
       const res = await createReturn(payload);
@@ -39,7 +59,7 @@ export default function ReturnsPage() {
     }
   };
 
-  // 🔹 APPROVE
+  // Approve return
   const handleApprove = async (id: number) => {
     try {
       await approveReturn(id);
@@ -50,7 +70,7 @@ export default function ReturnsPage() {
     }
   };
 
-  // 🔹 DELETE
+  // Delete return
   const handleDelete = async (id: number) => {
     try {
       await deleteReturn(id);
@@ -61,11 +81,78 @@ export default function ReturnsPage() {
     }
   };
 
-  // 🔹 ADMIN TABLE
+  /*
+    Handle search input.
+    Resets pagination when searching.
+  */
+  const handleSearch = (value: string) => {
+    setSearch(value);
+    setParams((prev) => ({
+      ...prev,
+      q: value,
+      offset: 0,
+    }));
+  };
+
+  /*
+    Handle sorting.
+    Toggles direction when same column is clicked.
+  */
+  const handleSort = (column: string) => {
+    setParams((prev) => ({
+      ...prev,
+      order_by: column,
+      order_dir:
+        prev.order_by === column && prev.order_dir === "asc"
+          ? "desc"
+          : "asc",
+      offset: 0,
+    }));
+  };
+
+  /*
+    Handle pagination changes.
+  */
+  const handlePageChange = (page: number) => {
+    const limit = params.limit || 10;
+
+    setParams((prev) => ({
+      ...prev,
+      offset: (page - 1) * limit,
+    }));
+  };
+
+  /*
+    Component to safely fetch and display refund status per row.
+    This avoids calling hooks directly inside table render functions.
+  */
+  function RefundCell({ returnId }: { returnId: number }) {
+    const { data: tx } = useReturnTransactions(returnId);
+
+    if (!tx || tx.length === 0) {
+      return (
+        <span className="text-xs text-muted-foreground">
+          Not refunded
+        </span>
+      );
+    }
+
+    return (
+      <div className="text-xs">
+        <p className="text-green-600 font-medium">Refunded</p>
+        <p className="text-muted-foreground">
+          {tx[0]?.accounts?.name || "Account"}
+        </p>
+      </div>
+    );
+  }
+
+  // Table configuration
   const columns: Column<Return>[] = [
     {
       key: "id",
       header: "ID",
+      sortable: true,
       render: (r) => (
         <span className="font-mono text-xs">{r.id}</span>
       ),
@@ -73,6 +160,7 @@ export default function ReturnsPage() {
     {
       key: "customer_name",
       header: "Customer",
+      sortable: true,
     },
     {
       key: "reason",
@@ -81,44 +169,22 @@ export default function ReturnsPage() {
     {
       key: "total_amount",
       header: "Amount",
+      sortable: true,
       render: (r) => `Rs. ${r.total_amount || 0}`,
     },
     {
       key: "status",
       header: "Status",
+      sortable: true,
       render: (r) => (
         <StatusBadge status={r.status || "pending"} />
       ),
     },
-
-    // 🔥 TRANSACTION STATUS COLUMN
     {
       key: "refund",
       header: "Refund",
-      render: (r) => {
-        const { data: tx } = useReturnTransactions(r.id);
-
-        if (!tx || tx.length === 0) {
-          return (
-            <span className="text-xs text-muted-foreground">
-              Not refunded
-            </span>
-          );
-        }
-
-        return (
-          <div className="text-xs">
-            <p className="text-green-600 font-medium">
-              Refunded
-            </p>
-            <p className="text-muted-foreground">
-              {tx[0]?.accounts?.name || "Account"}
-            </p>
-          </div>
-        );
-      },
+      render: (r) => <RefundCell returnId={r.id} />,
     },
-
     {
       key: "actions",
       header: "",
@@ -148,11 +214,37 @@ export default function ReturnsPage() {
       <PageHeader
         title="Returns"
         description="Process and track product returns"
+        center={
+          isAdmin && (
+            <SearchToolbar
+              value={search}
+              onChange={handleSearch}
+              placeholder="Search returns..."
+            />
+          )
+        }
         actions={<AddReturnDialog onAdd={handleAdd} />}
       />
 
       {isAdmin ? (
-        <DataTable data={data} columns={columns} />
+        <>
+          {/* Data Table */}
+          <DataTable
+            data={data}
+            columns={columns}
+            onSort={handleSort}
+            sortBy={params.order_by}
+            sortDir={params.order_dir}
+          />
+
+          {/* Pagination */}
+          <Pagination
+            total={count}
+            limit={params.limit || 10}
+            offset={params.offset || 0}
+            onChange={handlePageChange}
+          />
+        </>
       ) : (
         <CashierReturnView onAdd={handleAdd} />
       )}

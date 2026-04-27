@@ -7,9 +7,10 @@ import {
   ApproveReturnResponse,
   DeleteReturnResponse,
   FetchReturnTransactionsResponse,
+  FetchReturnsParams,
 } from "./_types";
 
-// 🔹 CREATE RETURN
+// Create a new return
 export async function createReturnApi(
   data: CreateReturnRequest
 ): Promise<CreateReturnResponse> {
@@ -19,12 +20,36 @@ export async function createReturnApi(
   });
 }
 
-// 🔹 FETCH ALL RETURNS (ADMIN ONLY)
-export async function getReturnsApi(): Promise<FetchReturnsResponse> {
-  return apiClient<FetchReturnsResponse>("/returns");
+// Fetch all returns with optional search, sorting, and pagination
+export async function getReturnsApi(
+  params?: FetchReturnsParams
+): Promise<FetchReturnsResponse> {
+  const query = new URLSearchParams();
+
+  if (params) {
+    if (params.q) query.append("q", params.q);
+
+    // Important: allow 0 values for pagination
+    if (params.limit !== undefined)
+      query.append("limit", String(params.limit));
+
+    if (params.offset !== undefined)
+      query.append("offset", String(params.offset));
+
+    if (params.order_by)
+      query.append("order_by", params.order_by);
+
+    if (params.order_dir)
+      query.append("order_dir", params.order_dir);
+  }
+
+  const queryString = query.toString();
+  const url = queryString ? `/returns?${queryString}` : "/returns";
+
+  return apiClient<FetchReturnsResponse>(url);
 }
 
-// 🔹 FETCH RETURN ITEMS
+// Fetch items belonging to a specific return
 export async function getReturnItemsApi(
   returnId: number
 ): Promise<FetchReturnItemsResponse> {
@@ -33,7 +58,7 @@ export async function getReturnItemsApi(
   );
 }
 
-// 🔥 FETCH RETURN TRANSACTIONS (NEW)
+// Fetch transactions related to a return
 export async function getReturnTransactionsApi(
   returnId: number
 ): Promise<FetchReturnTransactionsResponse> {
@@ -42,7 +67,7 @@ export async function getReturnTransactionsApi(
   );
 }
 
-// 🔥 APPROVE RETURN (ADMIN ONLY)
+// Approve a return
 export async function approveReturnApi(
   id: number
 ): Promise<ApproveReturnResponse> {
@@ -54,7 +79,7 @@ export async function approveReturnApi(
   );
 }
 
-// 🔥 DELETE RETURN (ADMIN ONLY)
+// Delete a return
 export async function deleteReturnApi(
   id: number
 ): Promise<DeleteReturnResponse> {
