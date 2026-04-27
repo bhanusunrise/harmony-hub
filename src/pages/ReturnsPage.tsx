@@ -126,17 +126,19 @@ export default function ReturnsPage() {
     Component to safely fetch and display refund status per row.
     This avoids calling hooks directly inside table render functions.
   */
-  function RefundCell({ returnId }: { returnId: number }) {
-    const { data: tx } = useReturnTransactions(returnId);
+  function RefundCell({
+  returnId,
+  status,
+  onApprove,
+}: {
+  returnId: number;
+  status?: string;
+  onApprove: (id: number) => void;
+}) {
+  const { data: tx } = useReturnTransactions(returnId);
 
-    if (!tx || tx.length === 0) {
-      return (
-        <span className="text-xs text-muted-foreground">
-          Not refunded
-        </span>
-      );
-    }
-
+  // If already refunded
+  if (tx && tx.length > 0) {
     return (
       <div className="text-xs">
         <p className="text-green-600 font-medium">Refunded</p>
@@ -146,6 +148,27 @@ export default function ReturnsPage() {
       </div>
     );
   }
+
+  // If not refunded but approved → allow refund trigger
+  if (status === "approved") {
+    return (
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => onApprove(returnId)}
+      >
+        Refund
+      </Button>
+    );
+  }
+
+  // Pending → no refund yet
+  return (
+    <span className="text-xs text-muted-foreground">
+      Not refunded
+    </span>
+  );
+}
 
   // Table configuration
   const columns: Column<Return>[] = [
@@ -183,7 +206,7 @@ export default function ReturnsPage() {
     {
       key: "refund",
       header: "Refund",
-      render: (r) => <RefundCell returnId={r.id} />,
+      render: (r) => <RefundCell returnId={r.id} status={r.status} onApprove={handleApprove} />,
     },
     {
       key: "actions",
