@@ -32,10 +32,8 @@ const currentUser = {
 export default function ReturnsPage() {
   const isAdmin = currentUser.role === "admin";
 
-  // Local UI state
   const [search, setSearch] = useState("");
 
-  // Data fetching with controlled params
   const {
     data,
     count,
@@ -59,14 +57,14 @@ export default function ReturnsPage() {
     }
   };
 
-  // Approve return
+  // Approve return (also handles refund in backend)
   const handleApprove = async (id: number) => {
     try {
       await approveReturn(id);
       toast.success("Return approved & refunded");
       refetch();
-    } catch {
-      toast.error("Failed to approve");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to approve");
     }
   };
 
@@ -83,7 +81,6 @@ export default function ReturnsPage() {
 
   /*
     Handle search input.
-    Resets pagination when searching.
   */
   const handleSearch = (value: string) => {
     setSearch(value);
@@ -96,7 +93,6 @@ export default function ReturnsPage() {
 
   /*
     Handle sorting.
-    Toggles direction when same column is clicked.
   */
   const handleSort = (column: string) => {
     setParams((prev) => ({
@@ -111,7 +107,7 @@ export default function ReturnsPage() {
   };
 
   /*
-    Handle pagination changes.
+    Handle pagination.
   */
   const handlePageChange = (page: number) => {
     const limit = params.limit || 10;
@@ -123,22 +119,38 @@ export default function ReturnsPage() {
   };
 
   /*
-    Component to safely fetch and display refund status per row.
-    This avoids calling hooks directly inside table render functions.
+    Refund display cell.
+    Only fetch transactions when return is approved.
   */
   function RefundCell({
-  returnId,
-  status,
-  onApprove,
-}: {
-  returnId: number;
-  status?: string;
-  onApprove: (id: number) => void;
-}) {
-  const { data: tx } = useReturnTransactions(returnId);
+    returnId,
+    status,
+  }: {
+    returnId: number;
+    status?: string;
+  }) {
+    // Only fetch when approved (prevents unnecessary 401 spam)
+    const { data: tx } =
+      status === "approved"
+        ? useReturnTransactions(returnId)
+        : { data: [] };
 
-  // If already refunded
-  if (tx && tx.length > 0) {
+    if (status !== "approved") {
+      return (
+        <span className="text-xs text-muted-foreground">
+          Not refunded
+        </span>
+      );
+    }
+
+    if (!tx || tx.length === 0) {
+      return (
+        <span className="text-xs text-yellow-600">
+          Processing...
+        </span>
+      );
+    }
+
     return (
       <div className="text-xs">
         <p className="text-green-600 font-medium">Refunded</p>
@@ -149,28 +161,6 @@ export default function ReturnsPage() {
     );
   }
 
-  // If not refunded but approved → allow refund trigger
-  if (status === "approved") {
-    return (
-      <Button
-        size="sm"
-        variant="outline"
-        onClick={() => onApprove(returnId)}
-      >
-        Refund
-      </Button>
-    );
-  }
-
-  // Pending → no refund yet
-  return (
-    <span className="text-xs text-muted-foreground">
-      Not refunded
-    </span>
-  );
-}
-
-  // Table configuration
   const columns: Column<Return>[] = [
     {
       key: "id",
@@ -206,7 +196,9 @@ export default function ReturnsPage() {
     {
       key: "refund",
       header: "Refund",
-      render: (r) => <RefundCell returnId={r.id} status={r.status} onApprove={handleApprove} />,
+      render: (r) => (
+        <RefundCell returnId={r.id} status={r.status} />
+      ),
     },
     {
       key: "actions",
@@ -251,7 +243,6 @@ export default function ReturnsPage() {
 
       {isAdmin ? (
         <>
-          {/* Data Table */}
           <DataTable
             data={data}
             columns={columns}
@@ -260,7 +251,6 @@ export default function ReturnsPage() {
             sortDir={params.order_dir}
           />
 
-          {/* Pagination */}
           <Pagination
             total={count}
             limit={params.limit || 10}
