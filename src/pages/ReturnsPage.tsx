@@ -1,9 +1,3 @@
-/**
- * ReturnsPage
- * Page for managing product returns including create, approve, delete, and listing.
- * Extended with search, sorting, and pagination support.
- */
-
 import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";
@@ -21,30 +15,25 @@ import { useApproveReturn } from "@/hooks/returns/useApproveReturn";
 import { useDeleteReturn } from "@/hooks/returns/useDeleteReturn";
 import { useReturnTransactions } from "@/hooks/returns/useReturnTransactions";
 
+import { useCreateTransaction } from "@/hooks/transactions/useCreateTransaction";
+
 import { CashierReturnView } from "@/components/CashierReturnView";
 
 import type { Return } from "@/api/returns/_types";
 
-const currentUser = {
-  role: "admin",
-};
+const currentUser = { role: "admin" };
 
 export default function ReturnsPage() {
   const isAdmin = currentUser.role === "admin";
 
   const [search, setSearch] = useState("");
 
-  const {
-    data,
-    count,
-    params,
-    setParams,
-    refetch,
-  } = useReturns();
+  const { data, count, params, setParams, refetch } = useReturns();
 
   const { createReturn } = useCreateReturn();
   const { approveReturn } = useApproveReturn();
   const { deleteReturn } = useDeleteReturn();
+  const { createTransaction } = useCreateTransaction();
 
   // Create return
   const handleAdd = async (payload: any) => {
@@ -57,14 +46,34 @@ export default function ReturnsPage() {
     }
   };
 
-  // Approve return (also handles refund in backend)
+  // Approve return
   const handleApprove = async (id: number) => {
     try {
       await approveReturn(id);
-      toast.success("Return approved & refunded");
+      toast.success("Return approved");
       refetch();
     } catch (err: any) {
       toast.error(err.message || "Failed to approve");
+    }
+  };
+
+  // Create payment (refund)
+  const handleCreatePayment = async (r: Return) => {
+    try {
+      await createTransaction({
+        from_account_id: 1,
+        to_account_id: null,
+        amount: r.total_amount || 0,
+        type: "sale_return",
+        reference_type: "sale_return",
+        reference_id: r.id,
+        description: `Refund for return #${r.id}`,
+      });
+
+      toast.success("Refund recorded");
+      refetch();
+    } catch {
+      toast.error("Failed to create refund");
     }
   };
 
@@ -79,9 +88,6 @@ export default function ReturnsPage() {
     }
   };
 
-  /*
-    Handle search input.
-  */
   const handleSearch = (value: string) => {
     setSearch(value);
     setParams((prev) => ({
@@ -91,9 +97,6 @@ export default function ReturnsPage() {
     }));
   };
 
-  /*
-    Handle sorting.
-  */
   const handleSort = (column: string) => {
     setParams((prev) => ({
       ...prev,
@@ -106,12 +109,8 @@ export default function ReturnsPage() {
     }));
   };
 
-  /*
-    Handle pagination.
-  */
   const handlePageChange = (page: number) => {
     const limit = params.limit || 10;
-
     setParams((prev) => ({
       ...prev,
       offset: (page - 1) * limit,
@@ -119,23 +118,13 @@ export default function ReturnsPage() {
   };
 
   /*
-    Refund display cell.
-    Only fetch transactions when return is approved.
+    Refund cell with full payment control.
   */
-  function RefundCell({
-    returnId,
-    status,
-  }: {
-    returnId: number;
-    status?: string;
-  }) {
-    // Only fetch when approved (prevents unnecessary 401 spam)
-    const { data: tx } =
-      status === "approved"
-        ? useReturnTransactions(returnId)
-        : { data: [] };
+  function RefundCell({ r }: { r: Return }) {
+    const { data: tx } = useReturnTransactions(r.id);
 
-    if (status !== "approved") {
+    // Not approved yet
+    if (r.status !== "approved") {
       return (
         <span className="text-xs text-muted-foreground">
           Not refunded
@@ -143,20 +132,29 @@ export default function ReturnsPage() {
       );
     }
 
+    // No transaction → allow creating payment
     if (!tx || tx.length === 0) {
       return (
-        <span className="text-xs text-yellow-600">
-          Processing...
-        </span>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => handleCreatePayment(r)}
+        >
+          Add Payment
+        </Button>
       );
     }
 
+    // Has transaction → show + allow edit later
     return (
       <div className="text-xs">
         <p className="text-green-600 font-medium">Refunded</p>
         <p className="text-muted-foreground">
           {tx[0]?.accounts?.name || "Account"}
         </p>
+
+        {/* Future: Edit payment dialog */}
+        {/* <Button size="xs">Edit</Button> */}
       </div>
     );
   }
@@ -196,9 +194,7 @@ export default function ReturnsPage() {
     {
       key: "refund",
       header: "Refund",
-      render: (r) => (
-        <RefundCell returnId={r.id} status={r.status} />
-      ),
+      render: (r) => <RefundCell r={r} />,
     },
     {
       key: "actions",
@@ -206,10 +202,7 @@ export default function ReturnsPage() {
       render: (r) => (
         <div className="flex gap-2">
           {r.status === "pending" && (
-            <Button
-              size="sm"
-              onClick={() => handleApprove(r.id)}
-            >
+            <Button size="sm" onClick={() => handleApprove(r.id)}>
               Approve
             </Button>
           )}

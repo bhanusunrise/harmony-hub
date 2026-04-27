@@ -23,7 +23,9 @@ export interface CreateTransactionRequest {
   from_account_id?: number;
   to_account_id?: number;
   amount: number;
-  type: "cash_in" | "cash_out";
+  type: "cash_in" | "cash_out" | "sale_return";
+  reference_type?: string;
+  reference_id?: number;
   description?: string;
 }
 
