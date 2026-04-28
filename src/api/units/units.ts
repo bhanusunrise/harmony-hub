@@ -18,19 +18,28 @@ export async function createUnitApi(
   });
 }
 
-// 🔹 FETCH UNITS (list with filters)
+/**
+ * Builds query string while preserving valid falsy values such as 0.
+ */
+function buildQuery(params?: FetchUnitsParams): string {
+  if (!params) return "";
+
+  const query = new URLSearchParams();
+
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      query.append(key, String(value));
+    }
+  });
+
+  return query.toString();
+}
+
+// 🔹 FETCH UNITS (list with search, sorting, pagination)
 export async function getUnitsApi(
   params?: FetchUnitsParams
 ): Promise<FetchUnitsResponse> {
-  const query = new URLSearchParams();
-
-  if (params?.q) query.append("q", params.q);
-  if (params?.limit) query.append("limit", String(params.limit));
-  if (params?.offset) query.append("offset", String(params.offset));
-  if (params?.order_by) query.append("order_by", params.order_by);
-  if (params?.order_dir) query.append("order_dir", params.order_dir);
-
-  const queryString = query.toString();
+  const queryString = buildQuery(params);
   const url = queryString ? `/units?${queryString}` : "/units";
 
   return apiClient<FetchUnitsResponse>(url);

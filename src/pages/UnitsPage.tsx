@@ -3,6 +3,8 @@ import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";
 import { UnitFormDialog } from "@/components/UnitFormDialog";
 import { EditDeleteActions } from "@/components/EditDeleteActions";
+import { Pagination } from "@/components/Pagination";
+import { SearchToolbar } from "@/components/SearchToolBar";
 import { toast } from "sonner";
 
 import { useUnits } from "@/hooks/units/useUnits";
@@ -12,13 +14,26 @@ import { useDeleteUnit } from "@/hooks/units/useDeleteUnit";
 
 import type { Unit } from "@/api/units/_types";
 
+/**
+ * UnitsPage
+ * Page for managing units including create, update, delete, and listing.
+ * Extended with search, sorting, and pagination support.
+ */
 export default function UnitsPage() {
+  // State
   const [editItem, setEditItem] = useState<Unit | null>(null);
   const [editOpen, setEditOpen] = useState(false);
+  const [search, setSearch] = useState("");
 
-  // 🔹 HOOKS
-  const { data, refetch } = useUnits({
-    limit: 50,
+  // Data fetching (controlled via params)
+  const {
+    data,
+    count,
+    params,
+    setParams,
+    refetch,
+  } = useUnits({
+    limit: 10,
     offset: 0,
     order_by: "id",
     order_dir: "desc",
@@ -28,7 +43,9 @@ export default function UnitsPage() {
   const { updateUnit } = useUpdateUnit();
   const { deleteUnit } = useDeleteUnit();
 
-  // 🔹 CREATE
+  /**
+   * Creates a new unit.
+   */
   const handleAdd = async (unit: Omit<Unit, "id" | "created_at">) => {
     try {
       await createUnit(unit);
@@ -39,7 +56,9 @@ export default function UnitsPage() {
     }
   };
 
-  // 🔹 UPDATE
+  /**
+   * Updates an existing unit.
+   */
   const handleUpdate = async (unit: Omit<Unit, "id" | "created_at">) => {
     if (!editItem) return;
 
@@ -54,7 +73,9 @@ export default function UnitsPage() {
     }
   };
 
-  // 🔹 DELETE
+  /**
+   * Deletes a unit by id.
+   */
   const handleDelete = async (id: number) => {
     try {
       await deleteUnit({ id });
@@ -65,11 +86,49 @@ export default function UnitsPage() {
     }
   };
 
-  // 🔹 TABLE COLUMNS
+  /**
+   * Handles search input and resets pagination.
+   */
+  const handleSearch = (value: string) => {
+    setSearch(value);
+    setParams({
+      q: value,
+      offset: 0,
+    });
+  };
+
+  /**
+   * Handles sorting logic.
+   * Toggles direction when the same column is selected.
+   */
+  const handleSort = (column: string) => {
+    setParams({
+      order_by: column as "id" | "name" | "abbravation" | "created_at",
+      order_dir:
+        params.order_by === column && params.order_dir === "asc"
+          ? "desc"
+          : "asc",
+      offset: 0,
+    });
+  };
+
+  /**
+   * Handles pagination.
+   */
+  const handlePageChange = (page: number) => {
+    const limit = params.limit || 10;
+
+    setParams({
+      offset: (page - 1) * limit,
+    });
+  };
+
+  // Table configuration
   const columns: Column<Unit>[] = [
     {
       key: "id",
       header: "ID",
+      sortable: true,
       render: (u) => (
         <span className="font-mono text-xs text-muted-foreground">
           {u.id}
@@ -79,6 +138,7 @@ export default function UnitsPage() {
     {
       key: "name",
       header: "Name",
+      sortable: true,
       render: (u) => (
         <span className="font-medium text-foreground">{u.name}</span>
       ),
@@ -86,6 +146,7 @@ export default function UnitsPage() {
     {
       key: "abbravation",
       header: "Abbr",
+      sortable: true,
       render: (u) => (
         <span className="font-mono text-sm bg-muted px-2 py-0.5 rounded">
           {u.abbravation}
@@ -118,11 +179,34 @@ export default function UnitsPage() {
       <PageHeader
         title="Units"
         description="Manage measurement units for items"
+        center={
+          <SearchToolbar
+            value={search}
+            onChange={handleSearch}
+            placeholder="Search units..."
+          />
+        }
         actions={<UnitFormDialog onSubmit={handleAdd} />}
       />
 
-      <DataTable data={data} columns={columns}/>
+      {/* Data Table */}
+      <DataTable
+        data={data}
+        columns={columns}
+        onSort={handleSort}
+        sortBy={params.order_by}
+        sortDir={params.order_dir}
+      />
 
+      {/* Pagination */}
+      <Pagination
+        total={count}
+        limit={params.limit || 10}
+        offset={params.offset || 0}
+        onChange={handlePageChange}
+      />
+
+      {/* Edit Dialog */}
       <UnitFormDialog
         onSubmit={handleUpdate}
         editData={editItem}
