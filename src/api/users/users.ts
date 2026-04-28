@@ -5,25 +5,83 @@ import {
   UploadProfilePictureResponse,
   UpdateUserRequest,
   UpdateProfileRequest,
+  GetUsersParams,
+  PaginatedUsersResponse,
 } from "./_types";
 
-export async function getUsersApi(): Promise<User[]> {
-  return apiClient<User[]>("/users");
+/**
+ * Build query string safely.
+ * Ensures values like 0 are not skipped.
+ */
+function buildQuery(params?: Record<string, any>) {
+  if (!params) return "";
+
+  const query = new URLSearchParams();
+
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      query.append(key, String(value));
+    }
+  });
+
+  const queryString = query.toString();
+  return queryString ? `?${queryString}` : "";
 }
 
-export async function createUserApi(data: CreateUserRequest): Promise<User> {
+/**
+ * Fetch users.
+ *
+ * Backward compatible:
+ * - If no params are provided, behaves exactly like before.
+ * - If backend returns array, it still works.
+ * - If backend returns { count, data }, it is normalized.
+ */
+export async function getUsersApi(
+  params?: GetUsersParams
+): Promise<PaginatedUsersResponse> {
+  const query = buildQuery(params);
+
+  const response = await apiClient<User[] | PaginatedUsersResponse>(
+    `/users${query}`
+  );
+
+  /**
+   * Normalize response to always return { count, data }.
+   */
+  if (Array.isArray(response)) {
+    return {
+      count: response.length,
+      data: response,
+    };
+  }
+
+  return response;
+}
+
+/**
+ * Create a new user.
+ */
+export async function createUserApi(
+  data: CreateUserRequest
+): Promise<User> {
   return apiClient<User>("/users", {
     method: "POST",
     body: JSON.stringify(data),
   });
 }
 
+/**
+ * Delete a user by ID.
+ */
 export async function deleteUserApi(id: number): Promise<void> {
   return apiClient<void>(`/users/${id}`, {
     method: "DELETE",
   });
 }
 
+/**
+ * Update a user by ID.
+ */
 export async function updateUserApi(
   id: number,
   data: UpdateUserRequest
@@ -34,7 +92,9 @@ export async function updateUserApi(
   });
 }
 
-// 🔥 NEW: Upload Profile Picture
+/**
+ * Upload profile picture for a user.
+ */
 export async function uploadProfilePictureApi(
   userId: number,
   file: File
@@ -47,12 +107,16 @@ export async function uploadProfilePictureApi(
     {
       method: "POST",
       body: formData,
-      // ⚠️ DO NOT set Content-Type (browser will set automatically)
     }
   );
 }
 
-export const updateProfileApi = async (data: UpdateProfileRequest) => {
+/**
+ * Update logged-in user profile.
+ */
+export const updateProfileApi = async (
+  data: UpdateProfileRequest
+) => {
   return apiClient("/users/profile", {
     method: "PUT",
     body: JSON.stringify(data),
