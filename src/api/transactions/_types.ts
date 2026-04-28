@@ -1,10 +1,14 @@
-// 🔹 ACCOUNT (nested)
+/**
+ * Represents an account associated with a transaction.
+ */
 export interface TransactionAccount {
   id: number;
   name: string;
 }
 
-// 🔹 TRANSACTION MODEL
+/**
+ * Represents a transaction record returned from the backend.
+ */
 export interface Transaction {
   id: number;
   from_account_id?: number;
@@ -18,7 +22,9 @@ export interface Transaction {
   to_account?: TransactionAccount;
 }
 
-// 🔹 CREATE
+/**
+ * Request payload for creating a new transaction.
+ */
 export interface CreateTransactionRequest {
   from_account_id?: number;
   to_account_id?: number;
@@ -29,16 +35,24 @@ export interface CreateTransactionRequest {
   description?: string;
 }
 
-// 🔹 FETCH PARAMS
+/**
+ * Query parameters for fetching transactions.
+ * All fields are optional to preserve backward compatibility.
+ */
 export interface FetchTransactionsParams {
+  q?: string;
   type?: "cash_in" | "cash_out";
+
   limit?: number;
   offset?: number;
+
   order_by?: "created_at" | "amount";
   order_dir?: "asc" | "desc";
 }
 
-// 🔹 FETCH RESPONSE
+/**
+ * Response structure for fetching transactions.
+ */
 export interface FetchTransactionsResponse {
   count: number;
   data: Transaction[];

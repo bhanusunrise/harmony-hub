@@ -2,6 +2,8 @@ import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";
 import { TransactionFormDialog } from "@/components/TransactionFormDialog";
+import { Pagination } from "@/components/Pagination";
+import { SearchToolbar } from "@/components/SearchToolBar";
 import { toast } from "sonner";
 
 import { useTransactions } from "@/hooks/transactions/useTransactions";
@@ -9,10 +11,26 @@ import { useCreateTransaction } from "@/hooks/transactions/useCreateTransaction"
 
 import type { Transaction } from "@/api/transactions/_types";
 
+/**
+ * TransactionsPage
+ * Page for managing transactions including listing and creation.
+ * Extended with search, sorting, and pagination support.
+ */
 export default function TransactionsPage() {
-  // 🔹 HOOKS
-  const { data, refetch } = useTransactions({
-    limit: 50,
+  // State
+  const [search, setSearch] = useState("");
+
+  /**
+   * Data fetching with controlled query params.
+   */
+  const {
+    data,
+    count,
+    params,
+    setParams,
+    refetch,
+  } = useTransactions({
+    limit: 10,
     offset: 0,
     order_by: "created_at",
     order_dir: "desc",
@@ -20,11 +38,16 @@ export default function TransactionsPage() {
 
   const { createTransaction } = useCreateTransaction();
 
-  // 🔹 TYPES HELPERS
+  /**
+   * Helper to identify positive transaction types.
+   */
   const positiveTypes = ["cash_in", "sale", "supplier_return_refund"];
 
   const isPositive = (type: string) => positiveTypes.includes(type);
 
+  /**
+   * Formats transaction type label for display.
+   */
   const formatTypeLabel = (type: string) => {
     switch (type) {
       case "cash_in":
@@ -36,13 +59,18 @@ export default function TransactionsPage() {
       case "supplier_return_refund":
         return "Supplier Refund";
       default:
-        return type.replace(/_/g, " ")
+        return type.replace(/_/g, " ");
     }
   };
 
-  // 🔹 CREATE
+  /**
+   * Create a new transaction.
+   */
   const handleAdd = async (
-    payload: Omit<Transaction, "id" | "created_at" | "from_account" | "to_account">
+    payload: Omit<
+      Transaction,
+      "id" | "created_at" | "from_account" | "to_account"
+    >
   ) => {
     try {
       await createTransaction(payload);
@@ -53,11 +81,51 @@ export default function TransactionsPage() {
     }
   };
 
-  // 🔹 TABLE COLUMNS
+  /**
+   * Handles search input and resets pagination.
+   */
+  const handleSearch = (value: string) => {
+    setSearch(value);
+    setParams({
+      q: value,
+      offset: 0,
+    });
+  };
+
+  /**
+   * Handles sorting logic.
+   * Toggles direction when the same column is selected.
+   */
+  const handleSort = (column: string) => {
+    setParams({
+      order_by: column as "created_at" | "amount",
+      order_dir:
+        params.order_by === column && params.order_dir === "asc"
+          ? "desc"
+          : "asc",
+      offset: 0,
+    });
+  };
+
+  /**
+   * Handles pagination.
+   */
+  const handlePageChange = (page: number) => {
+    const limit = params.limit || 10;
+
+    setParams({
+      offset: (page - 1) * limit,
+    });
+  };
+
+  /**
+   * Table column configuration.
+   */
   const columns: Column<Transaction>[] = [
     {
       key: "id",
       header: "ID",
+      sortable: true,
       render: (t) => (
         <span className="font-mono text-xs text-muted-foreground">
           {t.id}
@@ -93,6 +161,7 @@ export default function TransactionsPage() {
     {
       key: "amount",
       header: "Amount",
+      sortable: true,
       render: (t) => (
         <span
           className={
@@ -113,6 +182,7 @@ export default function TransactionsPage() {
     {
       key: "created_at",
       header: "Date",
+      sortable: true,
       render: (t) => new Date(t.created_at).toLocaleString(),
     },
   ];
@@ -122,10 +192,32 @@ export default function TransactionsPage() {
       <PageHeader
         title="Transactions"
         description="Manage cash in and cash out"
+        center={
+          <SearchToolbar
+            value={search}
+            onChange={handleSearch}
+            placeholder="Search transactions..."
+          />
+        }
         actions={<TransactionFormDialog onSubmit={handleAdd} />}
       />
 
-      <DataTable data={data} columns={columns} />
+      {/* Data Table */}
+      <DataTable
+        data={data}
+        columns={columns}
+        onSort={handleSort}
+        sortBy={params.order_by}
+        sortDir={params.order_dir}
+      />
+
+      {/* Pagination */}
+      <Pagination
+        total={count}
+        limit={params.limit || 10}
+        offset={params.offset || 0}
+        onChange={handlePageChange}
+      />
     </div>
   );
 }

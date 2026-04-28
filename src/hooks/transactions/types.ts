@@ -1,4 +1,7 @@
-// Reuse API types (DO NOT redefine shapes)
+/**
+ * Re-export transaction-related API types.
+ * This ensures hooks reuse API definitions without redefining shapes.
+ */
 export type {
   Transaction,
   CreateTransactionRequest,
