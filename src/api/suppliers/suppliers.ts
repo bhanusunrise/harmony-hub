@@ -8,7 +8,7 @@ import {
   DeleteSupplierResponse,
 } from "./_types";
 
-// 🔹 CREATE SUPPLIER
+// Create a new supplier
 export async function createSupplierApi(
   data: CreateSupplierRequest
 ): Promise<Supplier[]> {
@@ -18,17 +18,31 @@ export async function createSupplierApi(
   });
 }
 
-// 🔹 FETCH SUPPLIERS (list with filters)
+// Fetch suppliers with optional search, sorting, and pagination parameters
 export async function getSuppliersApi(
   params?: FetchSuppliersParams
 ): Promise<FetchSuppliersResponse> {
   const query = new URLSearchParams();
 
+  // Append query parameters only when they are defined
+  // Explicit checks ensure that valid values such as 0 are not ignored
   if (params?.q) query.append("q", params.q);
-  if (params?.limit) query.append("limit", String(params.limit));
-  if (params?.offset) query.append("offset", String(params.offset));
-  if (params?.order_by) query.append("order_by", params.order_by);
-  if (params?.order_dir) query.append("order_dir", params.order_dir);
+
+  if (params?.limit !== undefined) {
+    query.append("limit", String(params.limit));
+  }
+
+  if (params?.offset !== undefined) {
+    query.append("offset", String(params.offset));
+  }
+
+  if (params?.order_by) {
+    query.append("order_by", params.order_by);
+  }
+
+  if (params?.order_dir) {
+    query.append("order_dir", params.order_dir);
+  }
 
   const queryString = query.toString();
   const url = queryString ? `/suppliers?${queryString}` : "/suppliers";
@@ -36,12 +50,12 @@ export async function getSuppliersApi(
   return apiClient<FetchSuppliersResponse>(url);
 }
 
-// 🔹 GET SINGLE SUPPLIER
+// Retrieve a single supplier by id
 export async function getSupplierByIdApi(id: number): Promise<Supplier> {
   return apiClient<Supplier>(`/suppliers/${id}`);
 }
 
-// 🔹 UPDATE SUPPLIER
+// Update a supplier by id
 export async function updateSupplierApi(
   id: number,
   data: UpdateSupplierRequest
@@ -52,7 +66,7 @@ export async function updateSupplierApi(
   });
 }
 
-// 🔹 DELETE SUPPLIER (single / multiple)
+// Delete supplier(s) using a single id or multiple ids
 export async function deleteSupplierApi(
   payload: { id?: number; ids?: number[] }
 ): Promise<DeleteSupplierResponse> {
