@@ -152,9 +152,6 @@ export default function ReturnsPage() {
         <p className="text-muted-foreground">
           {tx[0]?.accounts?.name || "Account"}
         </p>
-
-        {/* Future: Edit payment dialog */}
-        {/* <Button size="xs">Edit</Button> */}
       </div>
     );
   }
@@ -209,7 +206,6 @@ export default function ReturnsPage() {
 
           <EditDeleteActions
             itemLabel="return"
-            onEdit={() => {}}
             onDelete={() => handleDelete(r.id)}
           />
         </div>
