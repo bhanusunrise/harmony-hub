@@ -13,7 +13,10 @@ import {
   SupplierOrderPayment,
 } from "./_types";
 
-// 🔹 CREATE SUPPLIER ORDER
+/**
+ * Create a new supplier order.
+ * Sends order details including items to the backend.
+ */
 export async function createSupplierOrderApi(
   data: CreateSupplierOrderRequest
 ): Promise<CreateSupplierOrderResponse> {
@@ -23,7 +26,10 @@ export async function createSupplierOrderApi(
   });
 }
 
-// 🔹 UPDATE SUPPLIER ORDER
+/**
+ * Update an existing supplier order.
+ * Replaces order details and optionally its items.
+ */
 export async function updateSupplierOrderApi(
   id: number,
   data: UpdateSupplierOrderRequest
@@ -37,17 +43,34 @@ export async function updateSupplierOrderApi(
   );
 }
 
-// 🔹 FETCH SUPPLIER ORDERS
+/**
+ * Retrieve supplier orders with optional search, sorting, and pagination.
+ * Query params:
+ * - q: search keyword
+ * - limit: number of records to return
+ * - offset: number of records to skip
+ * - order_by: column to sort by
+ * - order_dir: asc or desc
+ */
 export async function getSupplierOrdersApi(
   params?: FetchSupplierOrdersParams
 ): Promise<FetchSupplierOrdersResponse> {
+  /**
+   * Serialize query parameters safely.
+   * Ensures that numeric values such as 0 are not skipped.
+   */
   const query = new URLSearchParams();
 
-  if (params?.limit) query.append("limit", String(params.limit));
-  if (params?.offset) query.append("offset", String(params.offset));
-  if (params?.order_dir) query.append("order_dir", params.order_dir);
+  if (params) {
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        query.append(key, String(value));
+      }
+    });
+  }
 
   const queryString = query.toString();
+
   const url = queryString
     ? `/supplier-orders?${queryString}`
     : "/supplier-orders";
@@ -55,14 +78,18 @@ export async function getSupplierOrdersApi(
   return apiClient<FetchSupplierOrdersResponse>(url);
 }
 
-// 🔹 GET SINGLE ORDER
+/**
+ * Retrieve a single supplier order by its identifier.
+ */
 export async function getSupplierOrderByIdApi(
   id: number
 ): Promise<SupplierOrder> {
   return apiClient<SupplierOrder>(`/supplier-orders/${id}`);
 }
 
-// 🔹 DELETE ORDER
+/**
+ * Delete a supplier order by its identifier.
+ */
 export async function deleteSupplierOrderApi(
   id: number
 ): Promise<DeleteSupplierOrderResponse> {
@@ -74,7 +101,9 @@ export async function deleteSupplierOrderApi(
   );
 }
 
-// 🔹 PAY SUPPLIER ORDER
+/**
+ * Record a payment for a supplier order.
+ */
 export async function paySupplierOrderApi(
   id: number,
   payload: PaySupplierOrderRequest
@@ -88,7 +117,9 @@ export async function paySupplierOrderApi(
   );
 }
 
-// 🔹 GET PAYMENTS
+/**
+ * Retrieve all payments related to a supplier order.
+ */
 export async function getSupplierOrderPaymentsApi(
   id: number
 ): Promise<SupplierOrderPayment[]> {

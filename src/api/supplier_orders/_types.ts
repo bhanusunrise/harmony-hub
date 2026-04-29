@@ -69,10 +69,15 @@ export interface UpdateSupplierOrderRequest {
   items: SupplierOrderItemInput[]; // 🔥 UPDATED
 }
 
-// 🔹 FETCH PARAMS
+/**
+ * Query parameters for fetching supplier orders.
+ * All parameters are optional and preserve backward compatibility.
+ */
 export interface FetchSupplierOrdersParams {
+  q?: string;
   limit?: number;
   offset?: number;
+  order_by?: string;
   order_dir?: "asc" | "desc";
 }
 
