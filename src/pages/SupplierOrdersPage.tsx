@@ -23,6 +23,7 @@ import { useUpdateSupplierOrder } from "@/hooks/supplier_orders/useUpdateSupplie
 import { useDeleteSupplierOrder } from "@/hooks/supplier_orders/useDeleteSupplierOrder";
 
 import type { SupplierOrder } from "@/api/supplier_orders/_types";
+import { useSupplierOrder } from "@/hooks/supplier_orders/useSupplierOrder";
 
 export default function SupplierOrdersPage() {
   /**
@@ -33,6 +34,7 @@ export default function SupplierOrdersPage() {
   /**
    * Edit dialog state.
    */
+  const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null);
   const [editItem, setEditItem] = useState<SupplierOrder | null>(null);
   const [editOpen, setEditOpen] = useState(false);
 
@@ -61,6 +63,10 @@ export default function SupplierOrdersPage() {
   const { createSupplierOrder } = useCreateSupplierOrder();
   const { updateSupplierOrder } = useUpdateSupplierOrder();
   const { deleteSupplierOrder } = useDeleteSupplierOrder();
+  const {
+  data: fullOrder,
+  loading: loadingOrder,
+} = useSupplierOrder(selectedOrderId || undefined);
 
   /**
    * Create supplier order.
@@ -223,9 +229,9 @@ export default function SupplierOrdersPage() {
           <EditDeleteActions
             itemLabel="order"
             onEdit={() => {
-              setEditItem(o);
-              setEditOpen(true);
-            }}
+  setSelectedOrderId(o.id);
+  setEditOpen(true);
+}}
             onDelete={() => handleDelete(o.id)}
           />
         </div>
@@ -280,12 +286,15 @@ export default function SupplierOrdersPage() {
        * Edit dialog.
        */}
       <SupplierOrderFormDialog
-        onSubmit={handleUpdate}
-        editData={editItem}
-        open={editOpen}
-        onOpenChange={setEditOpen}
-        triggerButton={false}
-      />
+  onSubmit={handleUpdate}
+  editData={fullOrder}
+  open={editOpen}
+  onOpenChange={(open) => {
+    setEditOpen(open);
+    if (!open) setSelectedOrderId(null); // cleanup
+  }}
+  triggerButton={false}
+/>
 
       {/**
        * Payment dialog.
