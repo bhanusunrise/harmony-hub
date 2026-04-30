@@ -38,25 +38,31 @@ export function SupplierOrderPaymentDialog({
   const [loading, setLoading] = useState(false);
 
   const {
-    data: payments = [], // ✅ FIX: default empty array
+    data: payments = [],
     refetch: refetchPayments,
   } = useSupplierOrderPayments(order?.id);
 
-  // 🔥 Correct remaining calculation
+  /**
+   * Recalculate remaining amount whenever order or payments change.
+   */
   useEffect(() => {
-    console.log("Recalculating remaining. Order:", order, "Payments:", payments); // ✅ Debug log
     if (order) {
       const paid = payments.reduce(
         (sum, p) => sum + Number(p.amount),
         0
       );
 
-      setRemaining(order.total_amount - paid);
+      const remainingAmount = Number(order.total_amount) - paid;
+
+      setRemaining(remainingAmount);
       setAmount("");
       setAccountId("");
     }
   }, [order, payments]);
 
+  /**
+   * Handle payment submission.
+   */
   const handlePay = async () => {
     if (!accountId || !amount) {
       toast.error("Fill all required fields");
@@ -73,7 +79,7 @@ export function SupplierOrderPaymentDialog({
 
       toast.success("Payment recorded");
 
-      await refetchPayments(); // 🔥 refresh table
+      await refetchPayments();
       onSuccess?.();
 
       setAmount("");
@@ -86,9 +92,13 @@ export function SupplierOrderPaymentDialog({
 
   if (!order) return null;
 
+  /**
+   * Determine if order is fully paid.
+   */
+  const isFullyPaid = remaining <= 0;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      {/* 🔥 Increased width */}
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Pay Order #{order.id}</DialogTitle>
@@ -106,7 +116,13 @@ export function SupplierOrderPaymentDialog({
           {/* Remaining */}
           <div className="text-sm">
             Remaining:{" "}
-            <span className="font-semibold text-yellow-600">
+            <span
+              className={`font-semibold ${
+                isFullyPaid
+                  ? "text-green-600"
+                  : "text-yellow-600"
+              }`}
+            >
               {remaining}
             </span>
           </div>
@@ -157,51 +173,66 @@ export function SupplierOrderPaymentDialog({
             </div>
           </div>
 
-          {/* Account */}
-          <div className="space-y-2">
-            <Label>Account *</Label>
-            <select
-              className="w-full border rounded px-3 py-2"
-              value={accountId}
-              onChange={(e) =>
-                setAccountId(Number(e.target.value))
-              }
-            >
-              <option value="">Select account</option>
-              {accounts.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name} ({a.type})
-                </option>
-              ))}
-            </select>
-          </div>
+          {/* 🔥 CONDITIONAL PAYMENT FORM */}
+          {!isFullyPaid ? (
+            <>
+              {/* Account */}
+              <div className="space-y-2">
+                <Label>Account *</Label>
+                <select
+                  className="w-full border rounded px-3 py-2"
+                  value={accountId}
+                  onChange={(e) =>
+                    setAccountId(Number(e.target.value))
+                  }
+                >
+                  <option value="">Select account</option>
+                  {accounts.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name} ({a.type})
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-          {/* Amount */}
-          <div className="space-y-2">
-            <Label>Amount *</Label>
-            <Input
-              type="number"
-              placeholder="Enter amount"
-              value={amount}
-              onChange={(e) =>
-                setAmount(Number(e.target.value))
-              }
-            />
-          </div>
+              {/* Amount */}
+              <div className="space-y-2">
+                <Label>Amount *</Label>
+                <Input
+                  type="number"
+                  placeholder="Enter amount"
+                  value={amount}
+                  onChange={(e) =>
+                    setAmount(Number(e.target.value))
+                  }
+                />
+              </div>
 
-          {/* Actions */}
-          <div className="flex justify-end gap-2 pt-2">
-            <Button
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-            >
-              Cancel
-            </Button>
+              {/* Actions */}
+              <div className="flex justify-end gap-2 pt-2">
+                <Button
+                  variant="outline"
+                  onClick={() => onOpenChange(false)}
+                >
+                  Cancel
+                </Button>
 
-            <Button onClick={handlePay} disabled={loading}>
-              {loading ? "Processing..." : "Pay"}
-            </Button>
-          </div>
+                <Button
+                  onClick={handlePay}
+                  disabled={loading}
+                >
+                  {loading ? "Processing..." : "Pay"}
+                </Button>
+              </div>
+            </>
+          ) : (
+            /**
+             * Display message when fully paid.
+             */
+            <div className="text-center text-green-600 font-medium pt-2">
+              This order has been fully paid.
+            </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>

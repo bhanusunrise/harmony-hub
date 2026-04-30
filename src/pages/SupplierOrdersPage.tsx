@@ -211,7 +211,6 @@ export default function SupplierOrdersPage() {
       header: "",
       render: (o) => (
         <div className="flex gap-2">
-          {o.status !== "paid" && (
             <Button
               variant="ghost"
               size="icon"
@@ -220,7 +219,6 @@ export default function SupplierOrdersPage() {
             >
               <Coins className="ml-1 h-4 w-4 text-green-800" />
             </Button>
-          )}
 
           <EditDeleteActions
             itemLabel="order"
