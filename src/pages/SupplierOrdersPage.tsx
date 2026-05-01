@@ -90,20 +90,20 @@ export default function SupplierOrdersPage() {
    * Update supplier order.
    */
   const handleUpdate = async (payload: any) => {
-    if (!editItem) return;
+  if (!fullOrder) return;
 
-    try {
-      await updateSupplierOrder(editItem.id, payload);
-      toast.success("Order updated");
+  try {
+    await updateSupplierOrder(fullOrder.id, payload);
+    toast.success("Order updated");
 
-      setEditOpen(false);
-      setEditItem(null);
+    setEditOpen(false);
+    setSelectedOrderId(null);
 
-      setParams({ offset: params.offset });
-    } catch {
-      toast.error("Failed to update order");
-    }
-  };
+    setParams({ offset: params.offset });
+  } catch {
+    toast.error("Failed to update order");
+  }
+};
 
   /**
    * Delete supplier order.
