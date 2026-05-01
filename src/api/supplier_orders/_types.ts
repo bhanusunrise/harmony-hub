@@ -66,7 +66,7 @@ export interface UpdateSupplierOrderRequest {
   ordered_data: string;
   expected_date: string;
 
-  items: SupplierOrderItemInput[]; // 🔥 UPDATED
+  items?: SupplierOrderItemInput[]; // 🔥 UPDATED
 }
 
 /**

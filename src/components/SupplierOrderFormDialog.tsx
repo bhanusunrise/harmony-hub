@@ -137,23 +137,29 @@ export function SupplierOrderFormDialog({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!supplierId || !orderedDate || !locationId || items.length === 0) {
-      toast.error("Fill all required fields");
-      return;
-    }
+    if (!supplierId || !orderedDate || items.length === 0) {
+  toast.error("Fill all required fields");
+  return;
+}
 
-    onSubmit({
-      supplier_id: Number(supplierId),
-      ordered_data: orderedDate,
-      expected_date: expectedDate,
-      location_id: Number(locationId),
-      items: items.map((i) => ({
-        item_id: i.item_id || undefined,
-        barcode: i.barcode || undefined,
-        unit_price: Number(i.unit_price),
-        quantity: Number(i.quantity),
-      })),
-    });
+    const payload: any = {
+  supplier_id: Number(supplierId),
+  ordered_data: orderedDate,
+  expected_date: expectedDate,
+  items: items.map((i) => ({
+    item_id: i.item_id || undefined,
+    barcode: i.barcode || undefined,
+    unit_price: Number(i.unit_price),
+    quantity: Number(i.quantity),
+  })),
+};
+
+// only include location when creating
+if (!editData) {
+  payload.location_id = Number(locationId);
+}
+
+onSubmit(payload);
 
     setOpen(false);
   };
