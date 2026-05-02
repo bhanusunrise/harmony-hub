@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -44,12 +44,7 @@ export function StockBatchFormDialog({
 
   const { addStockBatch } = useAddStockBatch();
 
-  // 🔹 FETCH DATA
-  const { data: orders } = useSupplierOrders({
-    limit: 100,
-    offset: 0,
-    order_dir: "desc",
-  });
+  const { data: orders, setParams } = useSupplierOrders();
 
   const { data: locations } = useLocations();
 
@@ -93,6 +88,15 @@ export function StockBatchFormDialog({
       onSuccess?.();
     }
   };
+
+  // Ensure sufficient data is loaded for selection
+useEffect(() => {
+  setParams({
+    limit: 100,
+    offset: 0,
+    order_dir: "desc",
+  });
+}, [setParams]);
 
   const dialog = (
     <DialogContent className="sm:max-w-md">
