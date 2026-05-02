@@ -10,10 +10,16 @@ import { useLocations } from "@/hooks/locations/useLocations";
 import { StockBatchFormDialog } from "@/components/StockBatchFormDialog";
 
 import type { StockBatch } from "@/api/stock_batches/_types";
+import { SearchToolbar } from "@/components/SearchToolBar";
 
 export default function StockBatchesPage() {
   // 🔹 FETCH ALL BATCHES (no filter)
-  const { data, refetch } = useStockBatches();
+  const { data, count, params, setParams, refetch } = useStockBatches({
+  limit: 10,
+  offset: 0,
+  order_by: "created_at",
+  order_dir: "asc",
+});
 
   // 🔹 FETCH RELATED DATA
   const { data: items } = useItems({ limit: 100, offset: 0 });
@@ -30,6 +36,19 @@ export default function StockBatchesPage() {
     [locations]
   );
 
+
+  // Handle column sorting
+const handleSort = (column: string) => {
+  setParams((prev) => ({
+    ...prev,
+    order_by: column,
+    order_dir:
+      prev.order_by === column && prev.order_dir === "asc"
+        ? "desc"
+        : "asc",
+  }));
+};
+
   // 🔹 TABLE COLUMNS
   const columns: Column<StockBatch>[] = [
     {
@@ -40,6 +59,7 @@ export default function StockBatchesPage() {
           {b.id}
         </span>
       ),
+      sortable: true,
     },
     {
       key: "item_id",
@@ -49,6 +69,8 @@ export default function StockBatchesPage() {
           {itemMap[b.item_id] || `#${b.item_id}`}
         </span>
       ),
+      sortable: true,
+
     },
     {
       key: "location_id",
@@ -56,6 +78,7 @@ export default function StockBatchesPage() {
       render: (b) => (
         <span>{locationMap[b.location_id] || `#${b.location_id}`}</span>
       ),
+      sortable: true,
     },
     {
       key: "quantity_remaining",
@@ -65,6 +88,7 @@ export default function StockBatchesPage() {
           {b.quantity_remaining}
         </span>
       ),
+      sortable: true,
     },
     {
       key: "purchase_price",
@@ -74,6 +98,7 @@ export default function StockBatchesPage() {
           Rs. {b.purchase_price}
         </span>
       ),
+      sortable: true,
     },
     {
       key: "selling_price",
@@ -83,6 +108,7 @@ export default function StockBatchesPage() {
           Rs. {b.selling_price}
         </span>
       ),
+      sortable: true,
     },
     {
       key: "level",
@@ -104,9 +130,25 @@ export default function StockBatchesPage() {
         title="Stock Batches"
         description="Manage FIFO-based inventory batches"
         actions={<StockBatchFormDialog onSuccess={refetch} />}
+        center={<SearchToolbar
+  value={params.q || ""}
+  onChange={(value) =>
+    setParams((prev) => ({
+      ...prev,
+      q: value,
+      offset: 0, // Reset pagination on search
+    }))
+  }
+/>}
       />
 
-      <DataTable data={data} columns={columns} />
+      <DataTable
+  data={data}
+  columns={columns}
+  onSort={handleSort}
+  sortBy={params.order_by}
+  sortDir={params.order_dir}
+/>
     </div>
   );
 }

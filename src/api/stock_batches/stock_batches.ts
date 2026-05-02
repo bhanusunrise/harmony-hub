@@ -10,7 +10,21 @@ import {
   GroupedStock,
   FetchGroupedStockParams,
   FetchStockByBarcodeParams,
+  StockBatchListResponse,
 } from "./_types";
+
+// Utility to safely build query strings (preserves 0 values)
+const buildQuery = (params: Record<string, any>) => {
+  const query = new URLSearchParams();
+
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      query.append(key, String(value));
+    }
+  });
+
+  return query.toString();
+};
 
 // 🔹 ADD STOCK (CREATE BATCH)
 export async function addStockBatchApi(
@@ -42,28 +56,20 @@ export async function reduceStockApi(
   });
 }
 
-// 🔹 FETCH ALL AVAILABLE BATCHES
+// 🔹 FETCH ALL AVAILABLE BATCHES (UPDATED)
 export async function getStockBatchesApi(
   params?: FetchStockBatchesParams
-): Promise<StockBatch[]> {
-  const query = new URLSearchParams();
-
-  if (params?.item_id)
-    query.append("item_id", String(params.item_id));
-
-  if (params?.location_id)
-    query.append("location_id", String(params.location_id));
-
-  const queryString = query.toString();
+): Promise<StockBatchListResponse> {
+  const queryString = params ? buildQuery(params) : "";
 
   const url = queryString
     ? `/stock-batches?${queryString}`
     : "/stock-batches";
 
-  return apiClient<StockBatch[]>(url);
+  return apiClient<StockBatchListResponse>(url);
 }
 
-// 🔹 GET GROUPED STOCK BY SELLING PRICE
+// 🔹 GET GROUPED STOCK BY SELLING PRICE (UNCHANGED)
 export async function getGroupedStockApi(
   params: FetchGroupedStockParams
 ): Promise<GroupedStock[]> {
@@ -71,7 +77,7 @@ export async function getGroupedStockApi(
 
   query.append("item_id", String(params.item_id));
 
-  if (params.location_id) {
+  if (params.location_id !== undefined) {
     query.append("location_id", String(params.location_id));
   }
 
@@ -80,21 +86,17 @@ export async function getGroupedStockApi(
   );
 }
 
-// 🔥 NEW: GET STOCK BY BARCODE
+// 🔹 GET STOCK BY BARCODE (UPDATED)
 export async function getStockByBarcodeApi(
   params: FetchStockByBarcodeParams
-): Promise<StockBatch[]> {
-  const query = new URLSearchParams();
+): Promise<StockBatchListResponse> {
+  const { barcode, ...rest } = params;
 
-  if (params.location_id) {
-    query.append("location_id", String(params.location_id));
-  }
-
-  const queryString = query.toString();
+  const queryString = buildQuery(rest);
 
   const url = queryString
-    ? `/stock-batches/barcode/${params.barcode}?${queryString}`
-    : `/stock-batches/barcode/${params.barcode}`;
+    ? `/stock-batches/barcode/${barcode}?${queryString}`
+    : `/stock-batches/barcode/${barcode}`;
 
-  return apiClient<StockBatch[]>(url);
+  return apiClient<StockBatchListResponse>(url);
 }

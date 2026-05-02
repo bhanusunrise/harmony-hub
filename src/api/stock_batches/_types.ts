@@ -10,6 +10,12 @@ export interface StockBatch {
   created_at: string;
 }
 
+// 🔹 STANDARD LIST RESPONSE (NEW)
+export interface StockBatchListResponse {
+  count: number;
+  data: StockBatch[];
+}
+
 // 🔹 ADD STOCK (CREATE BATCH)
 export interface AddStockBatchRequest {
   item_id: number;
@@ -27,7 +33,7 @@ export interface SellStockRequest {
   quantity: number;
 }
 
-// 🔹 REDUCE STOCK (NEW - PURE STOCK REDUCTION)
+// 🔹 REDUCE STOCK (PURE STOCK REDUCTION)
 export interface ReduceStockRequest {
   item_id: number;
   location_id: number;
@@ -48,7 +54,7 @@ export interface SellStockResponse {
   used_batches: UsedBatch[];
 }
 
-// 🔹 REDUCE RESPONSE (NEW)
+// 🔹 REDUCE RESPONSE
 export interface ReduceStockResponse {
   success: boolean;
   used_batches: {
@@ -57,27 +63,37 @@ export interface ReduceStockResponse {
   }[];
 }
 
-// 🔹 GROUPED STOCK RESPONSE (NEW)
+// 🔹 GROUPED STOCK RESPONSE
 export interface GroupedStock {
   selling_price: number;
   total_quantity: number;
   batches: StockBatch[];
 }
 
-// 🔹 FETCH PARAMS
+// 🔹 FETCH PARAMS (UPDATED)
 export interface FetchStockBatchesParams {
   item_id?: number;
   location_id?: number;
+  q?: string;
+  limit?: number;
+  offset?: number;
+  order_by?: string;
+  order_dir?: "asc" | "desc";
 }
 
-// 🔹 GROUPED FETCH PARAMS (NEW)
+// 🔹 GROUPED FETCH PARAMS
 export interface FetchGroupedStockParams {
   item_id: number;
   location_id?: number;
 }
 
-// 🔥 NEW: FETCH BY BARCODE PARAMS
+// 🔹 FETCH BY BARCODE PARAMS (UPDATED)
 export interface FetchStockByBarcodeParams {
   barcode: string;
   location_id?: number;
+  q?: string;
+  limit?: number;
+  offset?: number;
+  order_by?: string;
+  order_dir?: "asc" | "desc";
 }

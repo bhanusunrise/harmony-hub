@@ -5,22 +5,32 @@ import {
   FetchStockByBarcodeParams,
 } from "./types";
 
+// Fetch stock batches using barcode with search, sorting, and pagination support
 export function useStockByBarcode(
-  params?: FetchStockByBarcodeParams
+  initialParams?: FetchStockByBarcodeParams
 ) {
+  const [params, setParams] = useState<FetchStockByBarcodeParams>(
+    initialParams || ({} as FetchStockByBarcodeParams)
+  );
+
   const [data, setData] = useState<StockBatch[]>([]);
+  const [count, setCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const fetchStockByBarcode = async () => {
+    // Do not call API if barcode is not provided
     if (!params?.barcode) return;
 
     try {
       setLoading(true);
+      setError(null);
 
       const res = await getStockByBarcodeApi(params);
 
-      setData(res);
+      // Extract standardized response
+      setData(res.data);
+      setCount(res.count);
     } catch (err: any) {
       setError(err.message || "Failed to fetch stock by barcode");
     } finally {
@@ -30,12 +40,15 @@ export function useStockByBarcode(
 
   useEffect(() => {
     fetchStockByBarcode();
-  }, [JSON.stringify(params)]);
+  }, [params]);
 
   return {
     data,
+    count,
     loading,
     error,
+    params,
+    setParams,
     refetch: fetchStockByBarcode,
   };
 }

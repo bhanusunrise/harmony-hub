@@ -9,7 +9,8 @@ export type {
   ReduceStockResponse,
   GroupedStock,
   FetchGroupedStockParams,
-
-  // 🔥 NEW
   FetchStockByBarcodeParams,
+
+  // 🔹 NEW: list response type
+  StockBatchListResponse,
 } from "@/api/stock_batches/_types";

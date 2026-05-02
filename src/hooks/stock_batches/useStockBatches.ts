@@ -5,21 +5,27 @@ import {
   FetchStockBatchesParams,
 } from "./types";
 
-export function useStockBatches(params?: FetchStockBatchesParams) {
+// Fetch stock batches with search, sorting, and pagination support
+export function useStockBatches(initialParams?: FetchStockBatchesParams) {
+  const [params, setParams] = useState<FetchStockBatchesParams>(
+    initialParams || {}
+  );
+
   const [data, setData] = useState<StockBatch[]>([]);
+  const [count, setCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const fetchStockBatches = async () => {
     try {
       setLoading(true);
+      setError(null);
 
-      // 🔥 FIX: allow empty fetch
-      const res = params
-        ? await getStockBatchesApi(params)
-        : await getStockBatchesApi({} as any);
+      const res = await getStockBatchesApi(params || {});
 
-      setData(res);
+      // Extract standardized response
+      setData(res.data);
+      setCount(res.count);
     } catch (err: any) {
       setError(err.message || "Failed to fetch stock batches");
     } finally {
@@ -29,12 +35,15 @@ export function useStockBatches(params?: FetchStockBatchesParams) {
 
   useEffect(() => {
     fetchStockBatches();
-  }, [JSON.stringify(params)]);
+  }, [params]);
 
   return {
     data,
+    count,
     loading,
     error,
+    params,
+    setParams,
     refetch: fetchStockBatches,
   };
 }
