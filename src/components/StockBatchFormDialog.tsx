@@ -129,7 +129,7 @@ export function StockBatchFormDialog({
             <SelectContent>
               {orders.map((o) => (
                 <SelectItem key={o.id} value={String(o.id)}>
-                  #{o.id} - {o.suppliers.name}
+                  #{o.id} - {o.suppliers?.name}
                 </SelectItem>
               ))}
             </SelectContent>
