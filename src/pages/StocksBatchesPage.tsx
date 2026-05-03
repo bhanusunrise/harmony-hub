@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { DataTable, Column } from "@/components/DataTable";
 import { Progress } from "@/components/ui/progress";
+import { Pagination } from "@/components/Pagination";
 
 import { useStockBatches } from "@/hooks/stock_batches/useStockBatches";
 import { useItems } from "@/hooks/items/useItems";
@@ -124,6 +125,14 @@ const handleSort = (column: string) => {
     },
   ];
 
+  // Handle pagination
+const handlePageChange = (newOffset: number) => {
+  setParams((prev) => ({
+    ...prev,
+    offset: newOffset,
+  }));
+};
+
   return (
     <div className="space-y-6 max-w-7xl">
       <PageHeader
@@ -148,6 +157,13 @@ const handleSort = (column: string) => {
   onSort={handleSort}
   sortBy={params.order_by}
   sortDir={params.order_dir}
+/>
+
+<Pagination
+  total={count}
+  limit={params.limit || 10}
+  offset={params.offset || 0}
+  onChange={handlePageChange}
 />
     </div>
   );
