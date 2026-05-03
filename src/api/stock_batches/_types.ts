@@ -1,6 +1,8 @@
 // 🔹 STOCK BATCH MODEL
 export interface StockBatch {
-  id: number;
+  id?: number;        // Present in table responses
+  batch_id?: number;  // Present in view responses
+
   item_id: number;
   location_id: number;
   quantity_remaining: number;
