@@ -57,7 +57,7 @@ const handleSort = (column: string) => {
       header: "Batch ID",
       render: (b) => (
         <span className="font-mono text-xs text-muted-foreground">
-          {b.batch_id}
+          {b.id ?? b.batch_id}
         </span>
       ),
       sortable: true,
