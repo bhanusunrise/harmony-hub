@@ -150,7 +150,7 @@ export function StockBatchFormDialog({
             <SelectContent>
               {selectedOrder?.supplier_order_items?.map((item) => (
                 <SelectItem key={item.id} value={String(item.id)}>
-                  {item.items.name} ({item.items.units.abbravation}) - Rs.
+                  {item.items.name} ({item.items.units?.abbravation}) - Rs.
                   {item.unit_price}
                 </SelectItem>
               ))}
