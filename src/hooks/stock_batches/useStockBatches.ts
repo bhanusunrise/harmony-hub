@@ -26,6 +26,7 @@ export function useStockBatches(initialParams?: FetchStockBatchesParams) {
       // Extract standardized response
       setData(res.data);
       setCount(res.count);
+      console.log("Fetched stock batches:", res.data);
     } catch (err: any) {
       setError(err.message || "Failed to fetch stock batches");
     } finally {
