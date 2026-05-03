@@ -126,12 +126,13 @@ const handleSort = (column: string) => {
   ];
 
   // Handle pagination
-const handlePageChange = (newOffset: number) => {
-  setParams((prev) => ({
-    ...prev,
-    offset: newOffset,
-  }));
-};
+  const handlePageChange = (page: number) => {
+    const limit = params.limit || 10;
+
+    setParams({
+      offset: (page - 1) * limit,
+    });
+  };
 
   return (
     <div className="space-y-6 max-w-7xl">
