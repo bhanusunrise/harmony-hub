@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import {
   Dialog,
   DialogContent,
@@ -21,6 +21,7 @@ import { toast } from "sonner";
 
 import { useAddStockBatch } from "@/hooks/stock_batches/useAddStockBatch";
 import { useSupplierOrders } from "@/hooks/supplier_orders/useSupplierOrders";
+import { useSupplierOrder } from "@/hooks/supplier_orders/useSupplierOrder";
 import { useLocations } from "@/hooks/locations/useLocations";
 
 import type { AddStockBatchRequest } from "@/api/stock_batches/_types";
@@ -44,20 +45,24 @@ export function StockBatchFormDialog({
 
   const { addStockBatch } = useAddStockBatch();
 
-  const { data: orders, setParams } = useSupplierOrders();
+  // Fetch limited orders for dropdown (lightweight)
+  const { data: orders } = useSupplierOrders({
+    limit: 10,
+    offset: 0,
+    order_dir: "desc",
+  });
 
+  // Fetch full order details when selected
+  const selectedOrderId = orderId ? Number(orderId) : undefined;
+  const { data: selectedOrder } = useSupplierOrder(selectedOrderId);
+
+  // Fetch locations
   const { data: locations } = useLocations();
 
-  // 🔹 SELECTED ORDER
-  const selectedOrder = useMemo(
-    () => orders.find((o) => String(o.id) === orderId),
-    [orderId, orders]
-  );
-
-  // 🔹 SELECTED ORDER ITEM
+  // Selected order item
   const selectedOrderItem = useMemo(
     () =>
-      selectedOrder?.supplier_order_items.find(
+      selectedOrder?.supplier_order_items?.find(
         (i) => String(i.id) === orderItemId
       ),
     [orderItemId, selectedOrder]
@@ -71,11 +76,16 @@ export function StockBatchFormDialog({
       return;
     }
 
+    if (!selectedOrderItem) {
+      toast.error("Invalid order item selection");
+      return;
+    }
+
     const payload: AddStockBatchRequest = {
-      item_id: selectedOrderItem!.items.id, // ✅ AUTO
+      item_id: selectedOrderItem.items.id,
       location_id: Number(locationId),
       quantity: Number(quantity),
-      purchase_price: selectedOrderItem!.unit_price, // 🔥 AUTO
+      purchase_price: selectedOrderItem.unit_price,
       selling_price: Number(sellingPrice || 0),
       supplier_order_item_id: Number(orderItemId),
     };
@@ -86,17 +96,15 @@ export function StockBatchFormDialog({
       toast.success("Stock added");
       setOpen(false);
       onSuccess?.();
+
+      // Reset form
+      setOrderId("");
+      setOrderItemId("");
+      setLocationId("");
+      setQuantity("");
+      setSellingPrice("");
     }
   };
-
-  // Ensure sufficient data is loaded for selection
-useEffect(() => {
-  setParams({
-    limit: 100,
-    offset: 0,
-    order_dir: "desc",
-  });
-}, [setParams]);
 
   const dialog = (
     <DialogContent className="sm:max-w-md">
@@ -105,27 +113,30 @@ useEffect(() => {
       </DialogHeader>
 
       <form onSubmit={handleSubmit} className="space-y-4 pt-2">
-        {/* 🔹 ORDER SELECT */}
+        {/* Supplier Order */}
         <div>
           <Label>Supplier Order *</Label>
-          <Select value={orderId} onValueChange={(val) => {
-            setOrderId(val);
-            setOrderItemId(""); // reset item when order changes
-          }}>
+          <Select
+            value={orderId}
+            onValueChange={(val) => {
+              setOrderId(val);
+              setOrderItemId(""); // Reset item when order changes
+            }}
+          >
             <SelectTrigger>
               <SelectValue placeholder="Select order" />
             </SelectTrigger>
             <SelectContent>
               {orders.map((o) => (
                 <SelectItem key={o.id} value={String(o.id)}>
-                  #{o.id} - {o.suppliers?.name}
+                  #{o.id} - {o.suppliers.name}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
 
-        {/* 🔹 ORDER ITEM SELECT */}
+        {/* Order Item */}
         <div>
           <Label>Order Item *</Label>
           <Select
@@ -137,25 +148,23 @@ useEffect(() => {
               <SelectValue placeholder="Select item" />
             </SelectTrigger>
             <SelectContent>
-              {selectedOrder?.supplier_order_items.map((item) => (
+              {selectedOrder?.supplier_order_items?.map((item) => (
                 <SelectItem key={item.id} value={String(item.id)}>
-                  {item.items.name} ({item.items.units.abbravation}) - Rs.{item.unit_price}
+                  {item.items.name} ({item.items.units.abbravation}) - Rs.
+                  {item.unit_price}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
 
-        {/* 🔹 AUTO PURCHASE PRICE */}
+        {/* Purchase Price */}
         <div>
           <Label>Purchase Price</Label>
-          <Input
-            value={selectedOrderItem?.unit_price ?? ""}
-            disabled
-          />
+          <Input value={selectedOrderItem?.unit_price ?? ""} disabled />
         </div>
 
-        {/* 🔹 LOCATION */}
+        {/* Location */}
         <div>
           <Label>Location *</Label>
           <Select value={locationId} onValueChange={setLocationId}>
@@ -172,7 +181,7 @@ useEffect(() => {
           </Select>
         </div>
 
-        {/* 🔹 QUANTITY */}
+        {/* Quantity */}
         <div>
           <Label>Quantity *</Label>
           <Input
@@ -181,7 +190,7 @@ useEffect(() => {
           />
         </div>
 
-        {/* 🔹 SELLING PRICE */}
+        {/* Selling Price */}
         <div>
           <Label>Selling Price</Label>
           <Input
@@ -190,6 +199,7 @@ useEffect(() => {
           />
         </div>
 
+        {/* Actions */}
         <div className="flex justify-end gap-2 pt-2">
           <Button
             type="button"
