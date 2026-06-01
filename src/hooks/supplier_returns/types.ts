@@ -11,5 +11,6 @@ export type {
   SupplierReturnTransaction,
   RefundSupplierReturnRequest,
   RefundSupplierReturnResponse,
+  SupplierReturnView,
   
 } from "@/api/supplier_returns/_types";

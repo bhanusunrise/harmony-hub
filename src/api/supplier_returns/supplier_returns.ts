@@ -21,9 +21,44 @@ export async function createSupplierReturnApi(
   });
 }
 
-// 🔹 FETCH ALL
-export async function getSupplierReturnsApi(): Promise<FetchSupplierReturnsResponse> {
-  return apiClient<FetchSupplierReturnsResponse>("/supplier-returns");
+export interface GetSupplierReturnsParams {
+  q?: string;
+  limit?: number;
+  offset?: number;
+  order_by?: string;
+  order_dir?: "asc" | "desc";
+}
+
+export async function getSupplierReturnsApi(
+  params?: GetSupplierReturnsParams
+): Promise<FetchSupplierReturnsResponse> {
+  const searchParams = new URLSearchParams();
+
+  if (params?.q) {
+    searchParams.set("q", params.q);
+  }
+
+  if (params?.limit !== undefined) {
+    searchParams.set("limit", String(params.limit));
+  }
+
+  if (params?.offset !== undefined) {
+    searchParams.set("offset", String(params.offset));
+  }
+
+  if (params?.order_by) {
+    searchParams.set("order_by", params.order_by);
+  }
+
+  if (params?.order_dir) {
+    searchParams.set("order_dir", params.order_dir);
+  }
+
+  const queryString = searchParams.toString();
+
+  return apiClient<FetchSupplierReturnsResponse>(
+    `/supplier-returns${queryString ? `?${queryString}` : ""}`
+  );
 }
 
 // 🔹 ITEMS

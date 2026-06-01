@@ -12,15 +12,31 @@ import { useSupplierReturns } from "@/hooks/supplier_returns/useSupplierReturns"
 import { useCreateSupplierReturn } from "@/hooks/supplier_returns/useCreateSupplierReturn";
 import { useApproveSupplierReturn } from "@/hooks/supplier_returns/useApproveSupplierReturn";
 import { useDeleteSupplierReturn } from "@/hooks/supplier_returns/useDeleteSupplierReturn";
+import { SearchToolbar } from "@/components/SearchToolBar";
+import { Pagination } from "@/components/Pagination";
 
-import type { SupplierReturn } from "@/api/supplier_returns/_types";
+import type { SupplierReturn, SupplierReturnView } from "@/api/supplier_returns/_types";
 
 const currentUser = { role: "admin" };
 
 export default function SupplierReturnsPage() {
   const isAdmin = currentUser.role === "admin";
 
-  const { data, refetch } = useSupplierReturns();
+const {
+  data,
+  count,
+  params,
+  setParams,
+  refetch,
+} = useSupplierReturns({
+  limit: 10,
+  offset: 0,
+  order_by: "created_at",
+  order_dir: "desc",
+});
+
+const [search, setSearch] = useState("");
+
   const { createSupplierReturn } = useCreateSupplierReturn();
   const { approveSupplierReturn } = useApproveSupplierReturn();
   const { deleteSupplierReturn } = useDeleteSupplierReturn();
@@ -33,11 +49,43 @@ export default function SupplierReturnsPage() {
     setRefundOpen(true);
   };
 
+  const handleSearch = (value: string) => {
+  setSearch(value);
+
+  setParams({
+    q: value,
+    offset: 0,
+  });
+};
+
+
+const handleSort = (column: string) => {
+  setParams({
+    order_by: column,
+    order_dir:
+      params.order_by === column &&
+      params.order_dir === "asc"
+        ? "desc"
+        : "asc",
+    offset: 0,
+  });
+};
+
+const handlePageChange = (page: number) => {
+  const limit = params.limit || 10;
+
+  setParams({
+    offset: (page - 1) * limit,
+  });
+};
+
   const handleAdd = async (payload: any) => {
     try {
       const res = await createSupplierReturn(payload);
       toast.success(`Supplier return ${res.status}`);
-      refetch();
+     setParams({
+  offset: params.offset,
+});
     } catch {
       toast.error("Failed to create supplier return");
     }
@@ -47,7 +95,9 @@ export default function SupplierReturnsPage() {
     try {
       await approveSupplierReturn(id);
       toast.success("Supplier return approved");
-      refetch();
+      setParams({
+  offset: params.offset,
+});
     } catch {
       toast.error("Failed to approve");
     }
@@ -57,66 +107,101 @@ export default function SupplierReturnsPage() {
     try {
       await deleteSupplierReturn(id);
       toast.success("Supplier return deleted");
-      refetch();
+      setParams({
+  offset: params.offset,
+});
     } catch {
       toast.error("Failed to delete");
     }
   };
 
-  const columns: Column<SupplierReturn>[] = [
-    {
-      key: "id",
-      header: "ID",
-      render: (r) => <span className="font-mono text-xs">{r.id}</span>,
-    },
-    { key: "supplier_order_id", header: "Order ID" },
-    { key: "reason", header: "Reason" },
-    {
-      key: "total_amount",
-      header: "Amount",
-      render: (r) => `Rs. ${r.total_amount || 0}`,
-    },
-    {
-      key: "status",
-      header: "Status",
-      render: (r) => <StatusBadge status={r.status || "pending"} />,
-    },
-    {
-      key: "actions",
-      header: "",
-      render: (r) => (
-        <div className="flex gap-2">
-          {r.status === "pending" && (
-            <Button size="sm" onClick={() => handleApprove(r.id)}>
-              Approve
-            </Button>
-          )}
-
-          {r.status === "approved" && (
-            <Button size="sm" onClick={() => openRefund(r)}>
-              Refund
-            </Button>
-          )}
-
-          <EditDeleteActions
-            itemLabel="supplier return"
-            onEdit={() => {}}
-            onDelete={() => handleDelete(r.id)}
-          />
-        </div>
-      ),
-    },
-  ];
+  const columns: Column<SupplierReturnView>[] = [
+  {
+    key: "id",
+    header: "ID",
+    sortable: true,
+    render: (r) => (
+      <span className="font-mono text-xs">
+        #{r.id}
+      </span>
+    ),
+  },
+  {
+    key: "supplier_name",
+    header: "Supplier",
+    sortable: true,
+  },
+  {
+    key: "supplier_order_id",
+    header: "Order ID",
+    sortable: true,
+  },
+  {
+    key: "reason",
+    header: "Reason",
+  },
+  {
+    key: "total_amount",
+    header: "Amount",
+    sortable: true,
+    render: (r) => `Rs. ${r.total_amount ?? 0}`,
+  },
+  {
+    key: "actions",
+    header: "",
+    render: (r) => (
+      <div className="flex gap-2">
+        <EditDeleteActions
+          itemLabel="supplier return"
+          onEdit={() => {}}
+          onDelete={() => handleDelete(r.id)}
+        />
+      </div>
+    ),
+  },
+];
 
   return (
     <div className="space-y-6 max-w-7xl">
-      <PageHeader
-        title="Supplier Returns"
-        description="Return items back to suppliers"
-        actions={<AddSupplierReturnDialog onAdd={handleAdd} />}
-      />
+     <PageHeader
+  title="Supplier Returns"
+  description="Return items back to suppliers"
+  center={
+    <SearchToolbar
+      value={search}
+      onChange={handleSearch}
+      placeholder="Search supplier returns..."
+    />
+  }
+  actions={<AddSupplierReturnDialog onAdd={handleAdd} />}
+/>
 
-      {isAdmin && <DataTable data={data} columns={columns} />}
+{isAdmin && (
+  <>
+    <DataTable
+      data={data}
+      columns={columns}
+      onSort={handleSort}
+      sortBy={params.order_by}
+      sortDir={params.order_dir}
+    />
+
+    <Pagination
+      total={count}
+      limit={params.limit || 10}
+      offset={params.offset || 0}
+      onChange={handlePageChange}
+    />
+  </>
+)}
+
+<SupplierReturnRefundDialog
+  returnItem={refundItem}
+  open={refundOpen}
+  onOpenChange={setRefundOpen}
+  onSuccess={refetch}
+/>
+
 
       {/* 🔥 Refund Dialog */}
       <SupplierReturnRefundDialog

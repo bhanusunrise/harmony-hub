@@ -1,48 +1,57 @@
-import { useEffect, useState } from "react";
-import { getSupplierReturnsApi } from "@/api/supplier_returns/supplier_returns";
-import {
-  SupplierReturn,
-  FetchSupplierReturnsResponse,
-} from "./types";
+import { GetSupplierReturnsParams, getSupplierReturnsApi } from "@/api/supplier_returns/supplier_returns";
+import { useState, useEffect } from "react";
+import { SupplierReturnView } from "./types";
 
-export function useSupplierReturns() {
-  const [data, setData] = useState<SupplierReturn[]>([]);
+export function useSupplierReturns(
+  initialParams?: GetSupplierReturnsParams
+) {
+  const [data, setData] = useState<SupplierReturnView[]>([]);
+  const [count, setCount] = useState(0);
+
+  const [params, setParams] =
+    useState<GetSupplierReturnsParams>({
+      limit: 10,
+      offset: 0,
+      order_by: "created_at",
+      order_dir: "desc",
+      ...initialParams,
+    });
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchSupplierReturns = async () => {
+  const fetchSupplierReturns = async (
+    queryParams = params
+  ) => {
     try {
       setLoading(true);
-      const res: FetchSupplierReturnsResponse =
-        await getSupplierReturnsApi();
-      setData(res);
+
+      const response =
+        await getSupplierReturnsApi(queryParams);
+
+      setData(response.data);
+      setCount(response.count);
     } catch (err: any) {
-      setError(err.message || "Failed to fetch supplier returns");
+      setError(
+        err.message ||
+          "Failed to fetch supplier returns"
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  // 🔥 LOCAL ADD
-  const addSupplierReturnLocal = (newReturn: SupplierReturn) => {
-    setData((prev) => [newReturn, ...prev]);
-  };
-
-  // 🔥 LOCAL DELETE
-  const deleteSupplierReturnLocal = (id: number) => {
-    setData((prev) => prev.filter((r) => r.id !== id));
-  };
-
   useEffect(() => {
-    fetchSupplierReturns();
-  }, []);
+    fetchSupplierReturns(params);
+  }, [params]);
 
   return {
     data,
+    count,
     loading,
     error,
-    refetch: fetchSupplierReturns,
-    addSupplierReturnLocal,
-    deleteSupplierReturnLocal,
+    params,
+    setParams,
+    refetch: () => fetchSupplierReturns(params),
   };
 }

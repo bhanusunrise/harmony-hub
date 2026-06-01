@@ -77,9 +77,6 @@ export interface DeleteSupplierReturnResponse {
   message: string;
 }
 
-// 🔹 FETCH
-export type FetchSupplierReturnsResponse = SupplierReturn[];
-
 // 🔹 ITEMS
 export type FetchSupplierReturnItemsResponse = SupplierReturnItem[];
 
@@ -105,4 +102,29 @@ export interface RefundSupplierReturnRequest {
 // 🔥 NEW: REFUND RESPONSE
 export interface RefundSupplierReturnResponse {
   message: string;
+}
+
+/**
+ * Supplier return list item returned from supplier_returns_view.
+ */
+export interface SupplierReturnView {
+  id: number;
+  created_at: string;
+
+  supplier_order_id: number;
+  supplier_id: number;
+
+  supplier_name: string;
+
+  total_amount: number;
+
+  reason: string | null;
+}
+
+/**
+ * Response returned by fetchSupplierReturns().
+ */
+export interface FetchSupplierReturnsResponse {
+  count: number;
+  data: SupplierReturnView[];
 }
