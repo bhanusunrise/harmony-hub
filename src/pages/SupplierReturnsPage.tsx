@@ -181,7 +181,6 @@ const handlePageChange = (page: number) => {
 
       <EditDeleteActions
         itemLabel="supplier return"
-        onEdit={() => {}}
         onDelete={() => handleDelete(r.id)}
       />
     </div>
