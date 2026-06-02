@@ -16,6 +16,7 @@ import { SearchToolbar } from "@/components/SearchToolBar";
 import { Pagination } from "@/components/Pagination";
 
 import type { SupplierReturn, SupplierReturnView } from "@/api/supplier_returns/_types";
+import { Coins } from "lucide-react";
 
 const currentUser = { role: "admin" };
 
@@ -156,7 +157,7 @@ const handlePageChange = (page: number) => {
 },
  {
   key: "actions",
-  header: "",
+  header: "Actions",
   render: (r) => (
     <div className="flex gap-2">
       {r.status === "pending" && (
@@ -171,10 +172,10 @@ const handlePageChange = (page: number) => {
       {r.status === "approved" && (
         <Button
           size="sm"
-          variant="outline"
+          variant="ghost"
           onClick={() => openRefund(r)}
         >
-          Refund
+          <Coins className="ml-1 h-4 w-4 text-green-800" />
         </Button>
       )}
 
