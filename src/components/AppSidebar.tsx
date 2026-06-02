@@ -97,7 +97,7 @@ export function AppSidebar() {
         </div>
         {!collapsed && (
           <span className="text-sm font-semibold text-sidebar-accent-foreground tracking-tight">
-            HardwareOps
+            Hardware Buddy
           </span>
         )}
       </div>
