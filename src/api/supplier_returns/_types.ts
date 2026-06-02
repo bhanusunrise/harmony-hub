@@ -118,6 +118,8 @@ export interface SupplierReturnView {
 
   total_amount: number;
 
+  status: "pending" | "approved";
+
   reason: string | null;
 }
 

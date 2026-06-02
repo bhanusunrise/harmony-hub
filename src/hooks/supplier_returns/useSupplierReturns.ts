@@ -1,5 +1,10 @@
-import { GetSupplierReturnsParams, getSupplierReturnsApi } from "@/api/supplier_returns/supplier_returns";
 import { useState, useEffect } from "react";
+
+import {
+  GetSupplierReturnsParams,
+  getSupplierReturnsApi,
+} from "@/api/supplier_returns/supplier_returns";
+
 import { SupplierReturnView } from "./types";
 
 export function useSupplierReturns(
@@ -8,7 +13,7 @@ export function useSupplierReturns(
   const [data, setData] = useState<SupplierReturnView[]>([]);
   const [count, setCount] = useState(0);
 
-  const [params, setParams] =
+  const [params, setParamsState] =
     useState<GetSupplierReturnsParams>({
       limit: 10,
       offset: 0,
@@ -20,11 +25,27 @@ export function useSupplierReturns(
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  /**
+   * Merge params instead of replacing them.
+   * This allows:
+   * setParams({ offset: 0 })
+   * without losing q, status, sorting, etc.
+   */
+  const setParams = (
+    updates: Partial<GetSupplierReturnsParams>
+  ) => {
+    setParamsState((prev) => ({
+      ...prev,
+      ...updates,
+    }));
+  };
+
   const fetchSupplierReturns = async (
     queryParams = params
   ) => {
     try {
       setLoading(true);
+      setError(null);
 
       const response =
         await getSupplierReturnsApi(queryParams);
@@ -33,7 +54,7 @@ export function useSupplierReturns(
       setCount(response.count);
     } catch (err: any) {
       setError(
-        err.message ||
+        err?.message ||
           "Failed to fetch supplier returns"
       );
     } finally {
@@ -50,8 +71,11 @@ export function useSupplierReturns(
     count,
     loading,
     error,
+
     params,
     setParams,
-    refetch: () => fetchSupplierReturns(params),
+
+    refetch: () =>
+      fetchSupplierReturns(params),
   };
 }

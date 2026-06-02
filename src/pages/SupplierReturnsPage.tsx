@@ -44,10 +44,10 @@ const [search, setSearch] = useState("");
   const [refundItem, setRefundItem] = useState<SupplierReturn | null>(null);
   const [refundOpen, setRefundOpen] = useState(false);
 
-  const openRefund = (r: SupplierReturn) => {
-    setRefundItem(r);
-    setRefundOpen(true);
-  };
+  const openRefund = (r: SupplierReturnView) => {
+  setRefundItem(r);
+  setRefundOpen(true);
+};
 
   const handleSearch = (value: string) => {
   setSearch(value);
@@ -147,18 +147,45 @@ const handlePageChange = (page: number) => {
     render: (r) => `Rs. ${r.total_amount ?? 0}`,
   },
   {
-    key: "actions",
-    header: "",
-    render: (r) => (
-      <div className="flex gap-2">
-        <EditDeleteActions
-          itemLabel="supplier return"
-          onEdit={() => {}}
-          onDelete={() => handleDelete(r.id)}
-        />
-      </div>
-    ),
-  },
+  key: "status",
+  header: "Status",
+  sortable: true,
+  render: (r) => (
+    <StatusBadge status={r.status} />
+  ),
+},
+ {
+  key: "actions",
+  header: "",
+  render: (r) => (
+    <div className="flex gap-2">
+      {r.status === "pending" && (
+        <Button
+          size="sm"
+          onClick={() => handleApprove(r.id)}
+        >
+          Approve
+        </Button>
+      )}
+
+      {r.status === "approved" && (
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => openRefund(r)}
+        >
+          Refund
+        </Button>
+      )}
+
+      <EditDeleteActions
+        itemLabel="supplier return"
+        onEdit={() => {}}
+        onDelete={() => handleDelete(r.id)}
+      />
+    </div>
+  ),
+},
 ];
 
   return (
@@ -199,17 +226,13 @@ const handlePageChange = (page: number) => {
   returnItem={refundItem}
   open={refundOpen}
   onOpenChange={setRefundOpen}
-  onSuccess={refetch}
+  onSuccess={() =>
+  setParams({
+    offset: params.offset,
+  })
+}
 />
 
-
-      {/* 🔥 Refund Dialog */}
-      <SupplierReturnRefundDialog
-        returnItem={refundItem}
-        open={refundOpen}
-        onOpenChange={setRefundOpen}
-        onSuccess={refetch}
-      />
     </div>
   );
 }

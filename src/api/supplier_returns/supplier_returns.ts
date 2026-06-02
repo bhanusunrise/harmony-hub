@@ -23,8 +23,11 @@ export async function createSupplierReturnApi(
 
 export interface GetSupplierReturnsParams {
   q?: string;
+  status?: "pending" | "approved";
+
   limit?: number;
   offset?: number;
+
   order_by?: string;
   order_dir?: "asc" | "desc";
 }
@@ -36,6 +39,10 @@ export async function getSupplierReturnsApi(
 
   if (params?.q) {
     searchParams.set("q", params.q);
+  }
+
+  if (params?.status) {
+    searchParams.set("status", params.status);
   }
 
   if (params?.limit !== undefined) {
