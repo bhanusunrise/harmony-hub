@@ -4,27 +4,17 @@ import { PageHeader } from "@/components/PageHeader";
 import { StatCard } from "@/components/StatCard";
 import { DataTable, Column } from "@/components/DataTable";
 import Loader from "@/components/Loader";
+import { Checkbox } from "@/components/ui/checkbox";
 
 import { Package } from "lucide-react";
 
 import { useInventoryReport } from "@/hooks/reports/useInventoryReport";
 
 export default function ReportsPage() {
-  // Current values in the inputs
-  const [filters, setFilters] = useState({
-    from_date: "",
-    to_date: "",
-  });
-
-  // Values actually sent to the API
-  const [appliedFilters, setAppliedFilters] = useState({
-    from_date: "",
-    to_date: "",
-  });
+  const [lowStockOnly, setLowStockOnly] = useState(false);
 
   const { data: inventory, loading: invLoading } = useInventoryReport({
-    low_stock_only: false,
-    ...appliedFilters,
+    low_stock_only: lowStockOnly,
   });
 
   // =============================
@@ -55,10 +45,6 @@ export default function ReportsPage() {
 
   const inventoryData = inventory?.data || [];
 
-  const handleApplyFilters = () => {
-    setAppliedFilters(filters);
-  };
-
   return (
     <div className="space-y-6 max-w-7xl">
       <PageHeader
@@ -67,43 +53,21 @@ export default function ReportsPage() {
       />
 
       {/* FILTERS */}
-      <div className="flex gap-3 flex-wrap items-end">
-        <div>
-          <label className="block text-sm mb-1">From Date</label>
-          <input
-            type="date"
-            className="border rounded-md px-3 py-2 text-sm"
-            value={filters.from_date}
-            onChange={(e) =>
-              setFilters({
-                ...filters,
-                from_date: e.target.value,
-              })
-            }
-          />
-        </div>
+      <div className="flex items-center gap-3">
+        <Checkbox
+          id="low-stock-only"
+          checked={lowStockOnly}
+          onCheckedChange={(checked) =>
+            setLowStockOnly(checked === true)
+          }
+        />
 
-        <div>
-          <label className="block text-sm mb-1">To Date</label>
-          <input
-            type="date"
-            className="border rounded-md px-3 py-2 text-sm"
-            value={filters.to_date}
-            onChange={(e) =>
-              setFilters({
-                ...filters,
-                to_date: e.target.value,
-              })
-            }
-          />
-        </div>
-
-        <button
-          onClick={handleApplyFilters}
-          className="px-4 py-2 rounded-md bg-primary text-primary-foreground text-sm"
+        <label
+          htmlFor="low-stock-only"
+          className="text-sm font-medium cursor-pointer"
         >
-          Apply Filters
-        </button>
+          Low Stock Only
+        </label>
       </div>
 
       {/* REPORT CONTENT */}
