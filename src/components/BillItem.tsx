@@ -36,7 +36,7 @@ export default function BillItem({
   // ✅ NEW: fetch grouped stock when item selected
   const { data: groupedStock } = useGroupedStock(
     selectedItem
-      ? { item_id: Number(selectedItem) }
+      ? { item_id: Number(selectedItem), location_id: 1 } ///Hardcoded location
       : ({} as any)
   );
 
