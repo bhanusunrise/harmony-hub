@@ -147,7 +147,7 @@ export default function CartPage() {
           sku: item.category ?? "-",
           unitPrice: selling_price,
           quantity,
-          unitName: item.units?.abbravation ?? "",
+          unitName: item.abbravation ?? "-"
         },
       ];
     });
