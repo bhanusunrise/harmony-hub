@@ -45,6 +45,10 @@ export default function ReportsPage() {
 
   const inventoryData = inventory?.data || [];
 
+  console.log("Inventory response:", inventory);
+console.log("Inventory data:", inventory?.data);
+console.log("Inventory data length:", inventory?.data?.length);
+
   return (
     <div className="space-y-6 max-w-7xl">
       <PageHeader
