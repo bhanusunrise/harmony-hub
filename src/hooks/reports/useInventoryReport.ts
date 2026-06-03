@@ -16,6 +16,7 @@ export function useInventoryReport(params?: FetchInventoryReportParams) {
       const res: InventoryReportResponse =
         await getInventoryReportApi(params);
       setData(res);
+      console.log("Inventory report data:", res);
     } catch (err: any) {
       setError(err.message || "Failed to fetch inventory report");
     } finally {
