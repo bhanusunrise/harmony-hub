@@ -96,10 +96,15 @@ console.log("Inventory data length:", inventory?.data?.length);
               Inventory Report
             </h2>
 
+            <pre>
+  {JSON.stringify(inventoryData, null, 2)}
+</pre>
+
+            {/*
             <DataTable
               data={inventoryData}
               columns={inventoryCols}
-            />
+            />*/}
           </div>
         </>
       )}
