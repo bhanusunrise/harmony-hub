@@ -103,7 +103,7 @@ export default function BillItem({
                     key={g.selling_price}
                     value={String(g.selling_price)}
                   >
-                    ${g.selling_price.toFixed(2)} — Qty: {g.total_quantity}
+                    {g.selling_price.toFixed(2)} LKR - Qty: {g.total_quantity}
                   </SelectItem>
                 ))}
               </SelectContent>
