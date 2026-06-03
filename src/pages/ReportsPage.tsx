@@ -22,79 +22,71 @@ export default function ReportsPage() {
   // =============================
 
   const inventoryCols: Column<any>[] = [
-    {
-      key: "item_name",
-      header: "Item",
-      render: (i) => i.items?.name ?? "-",
-    },
-    {
-      key: "item_id",
-      header: "Item ID",
-    },
-    {
-      key: "location_name",
-      header: "Location",
-      render: (i) => i.locations?.name ?? "-",
-    },
-    {
-      key: "location_id",
-      header: "Location ID",
-    },
-    {
-      key: "quantity",
-      header: "Stock",
-      render: (i) =>
-        typeof i.quantity === "number"
-          ? i.quantity.toLocaleString()
-          : i.quantity,
-    },
-    {
-      key: "min_stock",
-      header: "Min Stock",
-      render: (i) =>
-        typeof i.min_stock === "number"
-          ? i.min_stock.toLocaleString()
-          : "-",
-    },
-    {
-      key: "status",
-      header: "Status",
-      render: (i) => {
-        const qty = Number(i.quantity ?? 0);
-        const min = Number(i.min_stock ?? 0);
+  {
+    key: "item_name",
+    header: "Item",
+    render: (i) => i.items?.name ?? "-",
+  },
+  {
+    key: "location_name",
+    header: "Location",
+    render: (i) => i.locations?.name ?? "-",
+  },
+  {
+    key: "quantity",
+    header: "Stock",
+    render: (i) =>
+      typeof i.quantity === "number"
+        ? i.quantity.toLocaleString()
+        : i.quantity,
+  },
+  {
+    key: "min_stock",
+    header: "Min Stock",
+    render: (i) =>
+      typeof i.min_stock === "number"
+        ? i.min_stock.toLocaleString()
+        : "-",
+  },
+  {
+    key: "status",
+    header: "Status",
+    render: (i) => {
+      const qty = Number(i.quantity ?? 0);
+      const min = Number(i.min_stock ?? 0);
 
-        if (qty <= 0) {
-          return (
-            <span className="text-red-600 font-medium">
-              Out of Stock
-            </span>
-          );
-        }
-
-        if (qty <= min) {
-          return (
-            <span className="text-yellow-600 font-medium">
-              Low Stock
-            </span>
-          );
-        }
-
+      if (qty <= 0) {
         return (
-          <span className="text-green-600 font-medium">
-            In Stock
+          <span className="text-red-600 font-medium">
+            Out of Stock
           </span>
         );
-      },
+      }
+
+      if (qty <= min) {
+        return (
+          <span className="text-yellow-600 font-medium">
+            Low Stock
+          </span>
+        );
+      }
+
+      return (
+        <span className="text-green-600 font-medium">
+          In Stock
+        </span>
+      );
     },
-    {
-      key: "created_at",
-      header: "Created At",
-      render: (i) =>
-        i.created_at
-          ? new Date(i.created_at).toLocaleString()
-          : "-",
-    },
-  ];
+  },
+  {
+    key: "created_at",
+    header: "Created At",
+    render: (i) =>
+      i.created_at
+        ? new Date(i.created_at).toLocaleString()
+        : "-",
+  },
+];
 
   // =============================
   // DATA
