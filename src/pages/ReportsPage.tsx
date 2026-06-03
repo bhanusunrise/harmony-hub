@@ -5,6 +5,7 @@ import { StatCard } from "@/components/StatCard";
 import { DataTable, Column } from "@/components/DataTable";
 import Loader from "@/components/Loader";
 import { Checkbox } from "@/components/ui/checkbox";
+import InventoryReportPrint from "@/components/InventoryReportsPrint";
 
 import { Package } from "lucide-react";
 
@@ -106,7 +107,8 @@ export default function ReportsPage() {
       />
 
       {/* FILTERS */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between">
+  <div className="flex items-center gap-3">
         <Checkbox
           id="low-stock-only"
           checked={lowStockOnly}
@@ -121,6 +123,13 @@ export default function ReportsPage() {
         >
           Low Stock Only
         </label>
+          </div>
+
+  <InventoryReportPrint
+    lowStockOnly={lowStockOnly}
+    data={inventoryData}
+  />
+
       </div>
 
       {/* REPORT CONTENT */}
