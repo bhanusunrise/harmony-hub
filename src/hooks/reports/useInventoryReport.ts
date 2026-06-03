@@ -24,9 +24,9 @@ export function useInventoryReport(params?: FetchInventoryReportParams) {
     }
   };
 
-  useEffect(() => {
-    fetchInventoryReport();
-  }, [JSON.stringify(params)]);
+ useEffect(() => {
+  fetchInventoryReport();
+}, [params?.low_stock_only]);
 
   return {
     data,
