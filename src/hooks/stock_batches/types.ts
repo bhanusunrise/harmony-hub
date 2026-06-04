@@ -1,4 +1,3 @@
-// Reuse API types (DO NOT redefine shapes)
 export type {
   StockBatch,
   AddStockBatchRequest,
@@ -10,7 +9,8 @@ export type {
   GroupedStock,
   FetchGroupedStockParams,
   FetchStockByBarcodeParams,
-
-  // 🔹 NEW: list response type
   StockBatchListResponse,
+  BatchedItem,
+  BatchedItemsListResponse,
+  FetchBatchedItemsParams,
 } from "@/api/stock_batches/_types";

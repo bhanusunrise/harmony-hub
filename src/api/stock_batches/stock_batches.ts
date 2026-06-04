@@ -11,6 +11,8 @@ import {
   FetchGroupedStockParams,
   FetchStockByBarcodeParams,
   StockBatchListResponse,
+  FetchBatchedItemsParams,
+  BatchedItemsListResponse,
 } from "./_types";
 
 // Utility to safely build query strings (preserves 0 values)
@@ -99,4 +101,16 @@ export async function getStockByBarcodeApi(
     : `/stock-batches/barcode/${barcode}`;
 
   return apiClient<StockBatchListResponse>(url);
+}
+
+export async function getBatchedItemsApi(
+  params?: FetchBatchedItemsParams
+): Promise<BatchedItemsListResponse> {
+  const queryString = params ? buildQuery(params) : "";
+
+  const url = queryString
+    ? `/stock-batches/batched-items?${queryString}`
+    : "/stock-batches/batched-items";
+
+  return apiClient<BatchedItemsListResponse>(url);
 }

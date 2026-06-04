@@ -99,3 +99,26 @@ export interface FetchStockByBarcodeParams {
   order_by?: string;
   order_dir?: "asc" | "desc";
 }
+
+export interface BatchedItem {
+  item_id: number;
+  item_name: string;
+  total_quantity: number;
+  batch_count: number;
+  batches: StockBatch[];
+}
+
+export interface BatchedItemsListResponse {
+  count: number;
+  data: BatchedItem[];
+}
+
+export interface FetchBatchedItemsParams {
+  item_id?: number;
+  location_id?: number;
+  q?: string;
+  limit?: number;
+  offset?: number;
+  order_by?: string;
+  order_dir?: "asc" | "desc";
+}

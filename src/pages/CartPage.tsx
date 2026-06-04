@@ -1,5 +1,4 @@
-
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { PageHeader } from "@/components/PageHeader";
 
 import BillItem from "@/components/BillItem";
@@ -7,10 +6,10 @@ import CartItems from "@/components/CartItems";
 import BillPDF from "@/components/BillPDF";
 import BillPreview from "@/components/BillPreview";
 
-import { useItems } from "@/hooks/items/useItems";
+import { useBatchedItems } from "@/hooks/stock_batches/useBatchedItems";
 import { useStockByBarcode } from "@/hooks/stock_batches/useStockByBarcode";
 import { useGroupedStock } from "@/hooks/stock_batches/useGroupedStock";
-import { useBarcodeScanner } from "@/hooks/barcodes/useBarcodeScanner"; // 🔥 SAME AS ITEM FORM
+import { useBarcodeScanner } from "@/hooks/barcodes/useBarcodeScanner";
 
 import type { CartItem } from "@/hooks/items/types";
 import { toast } from "sonner";
@@ -25,21 +24,42 @@ export default function CartPage() {
 
   const printRef = useRef<HTMLDivElement>(null);
 
-  const { data: items } = useItems({
+  const { data: batchedItems } = useBatchedItems({
     limit: 100,
-    order_by: "name",
+    order_by: "item_name",
     order_dir: "asc",
+    location_id: 1,
   });
 
-  const activeItems = items.filter((i) => i.status === "active");
+  const activeItems = useMemo(() => {
+    return batchedItems.map((item) => {
+      const firstBatch = item.batches?.[0] as any;
 
-  // 🔥 BARCODE SCANNER (REUSED)
+      return {
+        id: item.item_id,
+        name: item.item_name,
+        status: "active",
+        category:
+          firstBatch?.category ??
+          firstBatch?.items?.category ??
+          "-",
+        abbravation:
+          firstBatch?.abbravation ??
+          firstBatch?.units?.abbravation ??
+          firstBatch?.items?.units?.abbravation ??
+          "-",
+        total_quantity: item.total_quantity,
+        batch_count: item.batch_count,
+        batches: item.batches,
+      };
+    });
+  }, [batchedItems]);
+
   const {
     barcode: scannedBarcode,
     setBarcode: resetScanned,
   } = useBarcodeScanner();
 
-  // 🔥 FETCH STOCK BY SCANNED BARCODE
   const {
     data: barcodeStock,
     error: barcodeError,
@@ -47,12 +67,11 @@ export default function CartPage() {
     scannedBarcode
       ? {
           barcode: scannedBarcode,
-          location_id: 1, // ⚠️ make dynamic later
+          location_id: 1,
         }
       : undefined
   );
 
-  // 🔥 GROUPED STOCK FOR SELECTED ITEM
   const { data: groupedStock } = useGroupedStock(
     selectedItem
       ? {
@@ -62,41 +81,37 @@ export default function CartPage() {
       : undefined
   );
 
-  // 🔥 AUTO SELECT ITEM FROM BARCODE
- useEffect(() => {
-  if (!scannedBarcode || !barcodeStock?.length) return;
+  useEffect(() => {
+    if (!scannedBarcode || !barcodeStock?.length) return;
 
-  const itemId = String(barcodeStock[0].item_id);
+    const itemId = String(barcodeStock[0].item_id);
 
-  // ✅ Check if item exists in dropdown
-  const exists = activeItems.some(
-    (i) => String(i.id) === itemId
-  );
+    const exists = activeItems.some(
+      (i) => String(i.id) === itemId
+    );
 
-  if (!exists) {
-    toast.error("Scanned item not in active items");
+    if (!exists) {
+      toast.error("Scanned item has no available stock");
+      resetScanned(null);
+      return;
+    }
+
+    setSelectedItem((prev) => {
+      if (prev === itemId) return prev;
+      return itemId;
+    });
+
+    toast.success("Item selected from barcode");
+
     resetScanned(null);
-    return;
-  }
+  }, [barcodeStock, scannedBarcode, activeItems, resetScanned]);
 
-  // ✅ Only update if different (prevents flicker)
-  setSelectedItem((prev) => {
-    if (prev === itemId) return prev;
-    return itemId;
-  });
-
-  toast.success("Item selected from barcode");
-
-  resetScanned(null);
-}, [barcodeStock, scannedBarcode, activeItems]);
-
-  // 🔥 HANDLE BARCODE ERROR
   useEffect(() => {
     if (barcodeError) {
       toast.error("Item not found for barcode");
       resetScanned(null);
     }
-  }, [barcodeError]);
+  }, [barcodeError, resetScanned]);
 
   const addToCart = ({ selling_price, groupedStock }: any) => {
     if (!selectedItem || !qty || parseInt(qty) < 1) {
@@ -147,7 +162,7 @@ export default function CartPage() {
           sku: item.category ?? "-",
           unitPrice: selling_price,
           quantity,
-          unitName: item.abbravation ?? "-"
+          unitName: item.abbravation ?? "-",
         },
       ];
     });
@@ -162,6 +177,7 @@ export default function CartPage() {
 
   const updateQty = (itemId: string, newQty: number) => {
     if (newQty < 1) return;
+
     setCart((prev) =>
       prev.map((c) =>
         c.itemId === itemId ? { ...c, quantity: newQty } : c
@@ -181,7 +197,6 @@ export default function CartPage() {
     <div className="space-y-6 max-w-7xl">
       <PageHeader title="Cart / Billing" />
 
-      {/* 🔥 Scanner hint */}
       <div className="text-sm text-muted-foreground">
         Scan barcode to auto-select item
       </div>
@@ -212,7 +227,6 @@ export default function CartPage() {
         />
       </div>
 
-      {/* Hidden Printable Content */}
       <div className="hidden">
         <BillPDF
           cart={cart}
@@ -224,7 +238,6 @@ export default function CartPage() {
         />
       </div>
 
-      {/* Preview Dialog */}
       <BillPreview
         open={previewOpen}
         onOpenChange={setPreviewOpen}
